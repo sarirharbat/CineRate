@@ -61,14 +61,22 @@ public class CineRateService {
     }
 
     public User addUser(User user) throws Exception {
-        user.setUUID(null);
-        var response = userTarget
+        var data = new java.util.HashMap<String, Object>();
+        data.put("firstName", user.getFirstName());
+        data.put("lastName", user.getLastName());
+        data.put("email", user.getEmail());
+        data.put("username", user.getUsername());
+        data.put("password", user.getPassword());
+
+        try (var response = userTarget
                 .request(MediaType.APPLICATION_JSON)
-                .post(Entity.entity(user, MediaType.APPLICATION_JSON));
-        if (response.getStatus() == Response.Status.CREATED.getStatusCode()) {
-            return response.readEntity(User.class);
-        } else {
-            ExceptionDescription description = response.readEntity(ExceptionDescription.class);
+                .post(Entity.entity(data, MediaType.APPLICATION_JSON))) {
+            if (response.getStatus() == Response.Status.CREATED.getStatusCode()) {
+                return response.readEntity(User.class);
+            }
+
+            ExceptionDescription description =
+                    response.readEntity(ExceptionDescription.class);
             throw Utils.buildException(description);
         }
     }
@@ -95,17 +103,19 @@ public class CineRateService {
     }
 
     public User login(String username, String password) {
-        var credentials = new User();
-        credentials.setUsername(username);
-        credentials.setPassword(password);
-        var response = userTarget
+        var credentials = new java.util.HashMap<String, Object>();
+        credentials.put("username", username);
+        credentials.put("password", password);
+
+        try (var response = userTarget
                 .path("login")
                 .request(MediaType.APPLICATION_JSON)
-                .post(Entity.entity(credentials, MediaType.APPLICATION_JSON));
-        if (response.getStatus() == Response.Status.OK.getStatusCode()) {
-            return response.readEntity(User.class);
+                .post(Entity.entity(credentials, MediaType.APPLICATION_JSON))) {
+            if (response.getStatus() == Response.Status.OK.getStatusCode()) {
+                return response.readEntity(User.class);
+            }
+            return null;
         }
-        return null;
     }
 
     public List<Actor> getAllActors() {

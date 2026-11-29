@@ -13,6 +13,9 @@
 
    <ui:define name = "menu">
       <h:link outcome="UserProfile" value="Profile"/>
+      <h:link outcome="Catalogue" value="Browse movies"/>
+      <h:link outcome="MyReviews" value="My Reviews"/>
+      <h:link outcome="Watchlist" value="My Watchlist"/>
       <h:form>
          <p:commandLink value="Logout" action="#{loginBean.logout}" process="@this" />
       </h:form>

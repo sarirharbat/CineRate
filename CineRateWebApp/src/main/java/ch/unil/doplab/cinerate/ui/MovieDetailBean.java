@@ -57,11 +57,15 @@ public class MovieDetailBean implements Serializable {
             return;
         }
         loadReviews();
-        // Si une partie secondaire échoue, la fiche du film reste affichée
+        try {
+            loadWatchlist();
+        } catch (WebApplicationException | ProcessingException e) {
+            log.warning("Watchlist status could not be loaded: " + e.getMessage());
+        }
+
         try {
             loadCast();
             loadSimilar();
-            loadWatchlist();
         } catch (WebApplicationException | ProcessingException e) {
             log.warning("Details of movie " + id + " are incomplete: " + e.getMessage());
         }

@@ -145,7 +145,55 @@
                         <h2 class="cr-section-title">Reviews</h2>
                         <span class="cr-count">#{movieDisplay.ratingCount(movieDetailBean.movie)}</span>
                     </div>
+                    <h:panelGroup layout="block" rendered="#{reviewBean.loggedIn}">
+                        <p:messages id="reviewMessages" showDetail="false"/>
 
+                        <h:form id="reviewForm" styleClass="cr-form"
+                                rendered="#{reviewBean.ready}">
+                            <div class="cr-review" style="margin-bottom: 24px;">
+                                <h3 class="cr-section-title">
+                                    #{reviewBean.editing ? 'Edit your review' : 'Write a review'}
+                                </h3>
+
+                                <div class="cr-select"
+                                     style="max-width: 180px; margin-bottom: 16px;">
+                                    <h:outputLabel for="rating" value="Your rating / 10"/>
+                                    <h:selectOneMenu id="rating"
+                                                     value="#{reviewBean.rating}"
+                                                     required="true">
+                                        <f:selectItems value="#{reviewBean.ratingOptions}"
+                                                       var="score"
+                                                       itemValue="#{score}"
+                                                       itemLabel="#{score} / 10"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <p:outputLabel for="comment" value="Your comment (optional)"/>
+                                <p:inputTextarea id="comment"
+                                                 value="#{reviewBean.comment}"
+                                                 rows="4"
+                                                 maxlength="1000"
+                                                 autoResize="false"
+                                                 style="width: 100%; margin: 8px 0 16px;">
+                                    <f:validateLength maximum="1000"/>
+                                </p:inputTextarea>
+
+                                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                                    <p:commandButton
+                                            value="#{reviewBean.editing ? 'Save changes' : 'Post review'}"
+                                            action="#{reviewBean.saveReview}"
+                                            ajax="false"
+                                            styleClass="cr-btn"/>
+
+                                    <h:link outcome="MyReviews" value="Manage my reviews"/>
+                                </div>
+                            </div>
+                        </h:form>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" rendered="#{not reviewBean.loggedIn}">
+                        <h:link outcome="Login" value="Log in to write a review"/>
+                    </h:panelGroup>
                     <h:panelGroup layout="block" styleClass="cr-empty cr-empty-small"
                                   rendered="#{empty movieDetailBean.reviews}">
                         <p>No reviews yet. Be the first to say what you thought of #{movieDetailBean.movie.title}.</p>
