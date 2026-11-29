@@ -448,3 +448,6 @@ body {
     margin-top: 30px;
     font-size: 13px;
 }
+.ui-rating, .ui-rating * {
+    color: #f5c518 !important;
+}

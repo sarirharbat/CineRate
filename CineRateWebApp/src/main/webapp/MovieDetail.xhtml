@@ -156,16 +156,9 @@
                                 </h3>
 
                                 <div class="cr-select"
-                                     style="max-width: 180px; margin-bottom: 16px;">
+                                     style="max-width: 320px; margin-bottom: 16px;">
                                     <h:outputLabel for="rating" value="Your rating / 10"/>
-                                    <h:selectOneMenu id="rating"
-                                                     value="#{reviewBean.rating}"
-                                                     required="true">
-                                        <f:selectItems value="#{reviewBean.ratingOptions}"
-                                                       var="score"
-                                                       itemValue="#{score}"
-                                                       itemLabel="#{score} / 10"/>
-                                    </h:selectOneMenu>
+                                    <p:rating id="rating" value="#{reviewBean.rating}" stars="10" cancel="false" required="true"/>
                                 </div>
 
                                 <p:outputLabel for="comment" value="Your comment (optional)"/>

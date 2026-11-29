@@ -34,52 +34,28 @@
                             styleClass="cr-chip"/>
                 </h:panelGroup>
 
-                <div class="cr-reviews">
-                    <ui:repeat value="#{reviewBean.reviews}" var="review">
-                        <article class="cr-review">
-                            <header class="cr-review-head">
-                                <div class="cr-review-author">
-                                    <h:link outcome="MovieDetail"
-                                            value="#{review.movieTitle}"
-                                            styleClass="cr-review-name">
-                                        <f:param name="id"
-                                                 value="#{review.movieID}"/>
-                                    </h:link>
-
-                                    <span class="cr-review-date">
-                                        #{movieDisplay.date(review.date)}
-                                    </span>
-                                </div>
-
-                                <span class="cr-review-score">
-                                    &#9733; #{review.rating}<small>/10</small>
-                                </span>
-                            </header>
-
-                            <h:outputText value="#{review.comment}"
-                                          styleClass="cr-review-text"
-                                          style="margin-left: 0;"
-                                          rendered="#{not empty review.comment}"/>
-
-                            <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
-                                <h:link outcome="MovieDetail"
-                                        value="Edit review"
-                                        styleClass="cr-chip">
-                                    <f:param name="id"
-                                             value="#{review.movieID}"/>
-                                </h:link>
-
-                                <p:commandButton
-                                        value="Delete review"
-                                        action="#{reviewBean.deleteReview(review)}"
-                                        ajax="false"
-                                        styleClass="cr-btn cr-btn-ghost"
-                                        onclick="if (!confirm('Delete this review?')) return false;"/>
-                            </div>
-                        </article>
-                    </ui:repeat>
-                </div>
-            </h:form>
+                <p:dataTable value="#{reviewBean.reviews}" var="review" rendered="#{not empty reviewBean.reviews}">
+                    <p:column headerText="Movie">
+                        <h:link outcome="MovieDetail" value="#{review.movieTitle}">
+                            <f:param name="id" value="#{review.movieID}"/>
+                        </h:link>
+                    </p:column>
+                    <p:column headerText="Rating">
+                        <p:rating value="#{review.rating}" stars="10" readonly="true" cancel="false"/>
+                    </p:column>
+                    <p:column headerText="Comment">
+                        <h:outputText value="#{review.comment}"/>
+                    </p:column>
+                    <p:column headerText="Date">
+                        <h:outputText value="#{movieDisplay.date(review.date)}"/>
+                    </p:column>
+                    <p:column headerText="Actions">
+                        <h:link outcome="MovieDetail" value="Edit" styleClass="cr-chip">
+                            <f:param name="id" value="#{review.movieID}"/>
+                        </h:link>
+                        <p:commandButton value="Delete" action="#{reviewBean.deleteReview(review)}" ajax="false"/>
+                    </p:column>
+                </p:dataTable>            </h:form>
 
             <h:panelGroup layout="block"
                           rendered="#{not reviewBean.loggedIn}">
