@@ -1,0 +1,92 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                template="templates/UserTemplate.xhtml">
+
+    <ui:define name="title">My Reviews | CineRate</ui:define>
+    <ui:define name="section-title">My Reviews</ui:define>
+
+    <ui:define name="section-content">
+        <h:outputStylesheet name="css/catalogue.css"/>
+
+        <div class="cr">
+            <header class="cr-head">
+                <h1 class="cr-title">My Reviews</h1>
+                <p class="cr-sub">
+                    Your ratings and thoughts. Open a movie to write
+                    a review, or update one below.
+                </p>
+            </header>
+
+            <h:form id="myReviewsForm" styleClass="cr-form"
+                    rendered="#{reviewBean.loggedIn}">
+                <p:messages id="messages" showDetail="false"/>
+
+                <h:panelGroup layout="block"
+                              styleClass="cr-empty"
+                              rendered="#{empty reviewBean.reviews}">
+                    <h2 class="cr-empty-title">No reviews yet</h2>
+                    <p>Choose a movie and share what you thought.</p>
+                    <h:link outcome="Catalogue"
+                            value="Browse movies"
+                            styleClass="cr-chip"/>
+                </h:panelGroup>
+
+                <div class="cr-reviews">
+                    <ui:repeat value="#{reviewBean.reviews}" var="review">
+                        <article class="cr-review">
+                            <header class="cr-review-head">
+                                <div class="cr-review-author">
+                                    <h:link outcome="MovieDetail"
+                                            value="#{review.movieTitle}"
+                                            styleClass="cr-review-name">
+                                        <f:param name="id"
+                                                 value="#{review.movieID}"/>
+                                    </h:link>
+
+                                    <span class="cr-review-date">
+                                        #{movieDisplay.date(review.date)}
+                                    </span>
+                                </div>
+
+                                <span class="cr-review-score">
+                                    &#9733; #{review.rating}<small>/10</small>
+                                </span>
+                            </header>
+
+                            <h:outputText value="#{review.comment}"
+                                          styleClass="cr-review-text"
+                                          style="margin-left: 0;"
+                                          rendered="#{not empty review.comment}"/>
+
+                            <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
+                                <h:link outcome="MovieDetail"
+                                        value="Edit review"
+                                        styleClass="cr-chip">
+                                    <f:param name="id"
+                                             value="#{review.movieID}"/>
+                                </h:link>
+
+                                <p:commandButton
+                                        value="Delete review"
+                                        action="#{reviewBean.deleteReview(review)}"
+                                        ajax="false"
+                                        styleClass="cr-btn cr-btn-ghost"
+                                        onclick="if (!confirm('Delete this review?')) return false;"/>
+                            </div>
+                        </article>
+                    </ui:repeat>
+                </div>
+            </h:form>
+
+            <h:panelGroup layout="block"
+                          rendered="#{not reviewBean.loggedIn}">
+                <h:link outcome="Login"
+                        value="Log in to see your reviews"/>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+
+</ui:composition>

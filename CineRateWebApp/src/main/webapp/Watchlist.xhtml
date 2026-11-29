@@ -1,0 +1,96 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="templates/UserTemplate.xhtml">
+
+    <ui:define name="title">My Watchlist | CineRate</ui:define>
+    <ui:define name="section-title">My Watchlist</ui:define>
+
+    <ui:define name="section-content">
+        <h:outputStylesheet name="css/catalogue.css"/>
+        <h:outputStylesheet name="css/watchlist.css"/>
+
+        <div class="wl-page cr">
+            <h1 class="wl-title">My Watchlist</h1>
+            <p class="wl-intro">
+                Your next movie night starts here.
+                Save films from the catalogue and come back when you're ready.
+            </p>
+
+            <h:form id="watchlistForm" styleClass="wl-form">
+
+                <div class="wl-toolbar">
+                    <div class="wl-count">
+                        <h:outputText value="#{watchlistBean.watchlist.size()}"/>
+                        <span> movies saved for later</span>
+                    </div>
+
+                    <div class="wl-search">
+                        <p:outputLabel for="watchlistSearch"
+                                       value="Search your saved movies"/>
+
+                        <p:inputText id="watchlistSearch"
+                                     value="#{watchlistBean.watchlistSearch}"
+                                     placeholder="Search by title…">
+                            <p:ajax event="keyup"
+                                    delay="300"
+                                    process="@this"
+                                    update="results"/>
+                        </p:inputText>
+                    </div>
+                </div>
+
+                <h:panelGroup layout="block"
+                              styleClass="wl-notice"
+                              rendered="#{not empty watchlistBean.message}">
+                    <h:outputText value="#{watchlistBean.message}"/>
+                </h:panelGroup>
+
+                <h:panelGroup id="results"
+                              layout="block"
+                              styleClass="wl-results">
+
+                    <h:panelGroup layout="block"
+                                  styleClass="wl-empty"
+                                  rendered="#{empty watchlistBean.watchlist}">
+                        <span class="wl-empty-symbol" aria-hidden="true">＋</span>
+                        <h3>A little inspiration for later</h3>
+                        <p>
+                            Find a film in the catalogue and choose
+                            “Add to watchlist”. It will appear here.
+                        </p>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block"
+                                  styleClass="wl-empty"
+                                  rendered="#{not empty watchlistBean.watchlist
+                                              and empty watchlistBean.filteredWatchlist}">
+                        <h3>No matching movies</h3>
+                        <p>Try another title or clear your search.</p>
+                    </h:panelGroup>
+
+                    <div class="wl-poster-grid">
+                        <ui:repeat value="#{watchlistBean.filteredWatchlist}" var="movie">
+                            <article class="wl-movie">
+
+                                <ui:include src="/WEB-INF/includes/MovieCard.xhtml"/>
+
+                                <div class="wl-movie-actions">
+                                    <p:commandButton value="Remove"
+                                                     action="#{watchlistBean.remove(movie)}"
+                                                     process="@this"
+                                                     update="@form"
+                                                     styleClass="wl-remove"/>
+                                </div>
+
+                            </article>
+                        </ui:repeat>
+                    </div>
+
+                </h:panelGroup>
+            </h:form>
+        </div>
+    </ui:define>
+
+</ui:composition>
