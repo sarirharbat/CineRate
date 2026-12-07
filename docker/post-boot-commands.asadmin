@@ -1,0 +1,2 @@
+create-jdbc-connection-pool --datasourceclassname=com.mysql.cj.jdbc.MysqlDataSource --restype=javax.sql.DataSource --property=User=cinerate:Password=cinerate:ServerName=db:DatabaseName=cinerate:PortNumber=3306:useSSL=false:allowPublicKeyRetrieval=true:serverTimezone=UTC:zeroDateTimeBehavior=CONVERT_TO_NULL CineRatePool
+create-jdbc-resource --connectionpoolid=CineRatePool jdbc/CineRate

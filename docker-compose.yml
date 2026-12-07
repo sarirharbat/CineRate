@@ -1,0 +1,38 @@
+# Elias Mounerat - Phase 3
+# Deux "conteneurs" : la base MySQL (db) et le serveur Payara (payara).
+# Lancer (ou relancer après un nouveau build) : docker compose up -d --build --force-recreate
+# Arrêter : docker compose down        (les données MySQL sont gardées)
+name: cineratedocker
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cinerate
+      MYSQL_USER: cinerate
+      MYSQL_PASSWORD: cinerate
+    ports:
+      - "3307:3306"   # 3307 sur le Mac, pour ne pas gêner un autre MySQL
+    volumes:
+      - cinerate-data:/var/lib/mysql   # les données restent même après "docker compose down"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ucinerate", "-pcinerate"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  payara:
+    build: ./docker
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"   # le site et l'API
+      - "4848:4848"   # la console d'administration de Payara
+    volumes:
+      # Les .war copiés dans docker/deploy sont déployés à chaque démarrage de Payara
+      - ./docker/deploy:/opt/payara/deployments
+
+volumes:
+  cinerate-data:

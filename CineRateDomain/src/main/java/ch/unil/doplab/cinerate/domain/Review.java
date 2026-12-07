@@ -1,21 +1,57 @@
 package ch.unil.doplab.cinerate.domain;
 
+import jakarta.json.bind.annotation.JsonbTransient;
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
 // Elias Mounerat
+// Phase 3 : une critique = une ligne de la table "reviews".
+// Un utilisateur ne peut écrire qu'une critique par film (contrainte unique user_uuid + movie_uuid).
+@Entity
+@Table(name = "reviews",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_uuid", "movie_uuid"}))
 public class Review {
 
     public static final int maxCommentLength = 1000;
 
+    @Id
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "uuid", length = 36)
     private UUID uuid;
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "user_uuid", length = 36)
     private UUID userID;
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "movie_uuid", length = 36)
     private UUID movieID;
+
+    // Liens vers l'auteur et le film. Ils servent seulement à JPA pour relier les tables
+    // (mappedBy dans User.reviews et Movie.reviews). Ils sont en lecture seule :
+    // ce sont userID et movieID qui remplissent les colonnes user_uuid et movie_uuid.
+    // LAZY : JPA ne charge l'auteur ou le film que si on en a vraiment besoin.
+    // @JsonbTransient : on ne les met pas dans le JSON, sinon User -> Review -> User -> ... tournerait en rond.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_uuid", insertable = false, updatable = false)
+    @JsonbTransient
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "movie_uuid", insertable = false, updatable = false)
+    @JsonbTransient
+    private Movie movie;
+
     private String username;
+    @Column(name = "movie_title")
     private String movieTitle;
+    // ORDINAL : la note est rangée comme un nombre (ONE = 1, ..., TEN = 10)
+    @Enumerated(EnumType.ORDINAL)
     private Rating rating;
+    @Column(length = maxCommentLength)
     private String comment;
+    @Column(name = "review_date")
     private LocalDateTime date;
 
     public Review() {

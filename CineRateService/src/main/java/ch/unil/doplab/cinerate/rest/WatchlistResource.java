@@ -52,7 +52,7 @@ public class WatchlistResource {
             throw new NotFoundException("No user with ID " + userId);
         }
 
-        user.removeFromWatchlist(movieId);
+        state.removeFromWatchlist(userId, movieId); // Phase 3 : enregistré dans la base
         return true;
     }
 
@@ -68,7 +68,7 @@ public class WatchlistResource {
             throw new NotFoundException("No user with ID " + userId);
         }
 
-        user.markAsWatched(movieId);
+        state.markAsWatched(userId, movieId); // Phase 3 : enregistré dans la base
         return true;
     }
 
@@ -84,7 +84,7 @@ public class WatchlistResource {
             throw new NotFoundException("No user with ID " + userId);
         }
 
-        user.markAsUnwatched(movieId);
+        state.markAsUnwatched(userId, movieId); // Phase 3 : enregistré dans la base
         return true;
     }
 
@@ -104,7 +104,7 @@ public class WatchlistResource {
             throw new NotFoundException("No movie with ID " + movieId);
         }
 
-        user.addToWatchlist(movieId);
+        state.addToWatchlist(userId, movieId); // Phase 3 : enregistré dans la base
         return true;
     }
 

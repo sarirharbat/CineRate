@@ -1,9 +1,13 @@
 package ch.unil.doplab.cinerate.domain;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.util.UUID;
 
 // Elias Mounerat
+@Entity
+@Table(name = "actors")
 public class Actor extends Person {
 
     public Actor() {

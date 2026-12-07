@@ -1,0 +1,3 @@
+# Les .war sont recréés à chaque build : on ne les met pas sur GitHub
+*
+!.gitignore
