@@ -75,12 +75,10 @@ public class ReviewResource {
             throw new BadRequestException("Review must not be empty");
         }
 
-        Review newReview = new Review(
-                UUID.randomUUID(),
+        // Phase 3 : l'ApplicationState enregistre la critique dans la base
+        Review newReview = state.postReview(userId, movieId,
                 Rating.fromValue(review.getRating()),
                 review.getComment());
-
-        newReview.post(user, movie);
         return Response.status(Response.Status.CREATED).entity(newReview).build();
     }
 
@@ -114,11 +112,10 @@ public class ReviewResource {
             throw new BadRequestException("Review must not be empty");
         }
 
-        review.edit(user, movie,
+        // Phase 3 : l'ApplicationState met à jour la critique dans la base
+        return state.editReview(userId, movieId,
                 Rating.fromValue(changes.getRating()),
                 changes.getComment());
-
-        return review;
     }
 
     @DELETE
@@ -145,7 +142,7 @@ public class ReviewResource {
             throw new NotFoundException("This user has no review for this movie");
         }
 
-        review.delete(user, movie);
-        return true;
+        // Phase 3 : l'ApplicationState supprime la critique de la base
+        return state.deleteReview(userId, movieId);
     }
 }

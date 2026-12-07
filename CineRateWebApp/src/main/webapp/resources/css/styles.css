@@ -451,3 +451,35 @@ body {
 .ui-rating, .ui-rating * {
     color: #f5c518 !important;
 }
+/* Bouton rouge pour les actions définitives (supprimer son compte) */
+.ui-button.btn-danger {
+    background: #c0392b !important;
+    border-color: #c0392b !important;
+    color: #ffffff !important;
+}
+
+.ui-button.btn-danger:hover {
+    background: #e04b3c !important;
+    border-color: #e04b3c !important;
+}
+
+/* Fenêtre de confirmation dans le style sombre du site */
+.ui-confirm-dialog.ui-dialog {
+    background: #171b26;
+    border: 1px solid #2c3242;
+    border-radius: 12px;
+    color: #e6e8ee;
+}
+
+.ui-confirm-dialog .ui-dialog-titlebar {
+    background: transparent;
+    border: 0;
+    color: #ffffff;
+}
+
+.ui-confirm-dialog .ui-dialog-content,
+.ui-confirm-dialog .ui-dialog-buttonpane {
+    background: transparent;
+    border: 0;
+    color: #e6e8ee;
+}

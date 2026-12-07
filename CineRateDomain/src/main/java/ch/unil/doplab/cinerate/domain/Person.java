@@ -1,16 +1,31 @@
 package ch.unil.doplab.cinerate.domain;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.util.*;
 
 // Elias Mounerat
+// Phase 3 : @MappedSuperclass = Person n'a pas sa propre table,
+// ses champs sont copiés dans les tables "actors" et "directors".
+@MappedSuperclass
 public class Person {
 
+    @Id
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "uuid", length = 36)
     private UUID uuid;
+    @Column(name = "first_name")
     private String firstName;
+    @Column(name = "last_name")
     private String lastName;
+    @Column(name = "birth_date")
     private LocalDate birthDate;
     private String nationality;
+    // Les ids des films de la personne, rangés dans une petite table à part (Actor_movies / Director_movies)
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "movie_uuid", length = 36)
     private Set<UUID> movies;
 
     public Person() {

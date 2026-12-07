@@ -71,6 +71,12 @@ public class WatchlistBean implements Serializable {
         change(movie, "unwatched");
     }
 
+    // Elias Mounerat : un film déjà vu revient dans la watchlist
+    // (le service l'enlève alors des films vus)
+    public void backToWatchlist(Movie movie) {
+        change(movie, "add");
+    }
+
     private void change(Movie movie, String action) {
         if (userBean.getUUID() == null) {
             message = "Please log in first.";

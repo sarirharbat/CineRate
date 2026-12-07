@@ -10,9 +10,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.util.Set;
 
 @WebFilter(filterName = "AuthenticationFilter", urlPatterns = {"*.xhtml"})
 public class AuthenticationFilter implements Filter {
+
+    private static final Set<String> PUBLIC_PAGES = Set.of(
+            "/Home.xhtml", "/Login.xhtml", "/Register.xhtml", "/Catalogue.xhtml", "/MovieDetail.xhtml");
 
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -32,16 +36,17 @@ public class AuthenticationFilter implements Filter {
                 && session.getAttribute("uuid") != null
                 && session.getAttribute("username") != null;
 
-        // Les pages Home, Login et Register sont ouvertes à tout le monde
+        // Pages ouvertes à tout le monde, même sans compte :
+        // Home, Login, Register, mais aussi le Catalogue (recherche) et la fiche d'un film.
+        // Les actions (critique, watchlist) demandent toujours d'être connecté.
         String loginURI = req.getContextPath() + "/Login.xhtml";
-        String registerURI = req.getContextPath() + "/Register.xhtml";
-        String homeURI = req.getContextPath() + "/Home.xhtml";
-        boolean loginRequest = requestURI.equals(loginURI);
-        boolean registerRequest = requestURI.equals(registerURI);
-        boolean homeRequest = requestURI.equals(homeURI);
-        boolean rootRequest = requestURI.equals(req.getContextPath() + "/");
+        String path = requestURI.substring(req.getContextPath().length());
+        if (path.contains(";")) {
+            path = path.substring(0, path.indexOf(';'));   // enlève ";jsessionid=..."
+        }
+        boolean publicPage = path.equals("/") || PUBLIC_PAGES.contains(path);
 
-        if (loggedIn || loginRequest || registerRequest || homeRequest || rootRequest) {
+        if (loggedIn || publicPage) {
             chain.doFilter(request, response);   // on laisse passer
         } else {
             res.sendRedirect(loginURI);          // sinon, retour à la connexion

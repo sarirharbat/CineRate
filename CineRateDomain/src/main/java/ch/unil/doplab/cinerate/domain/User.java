@@ -1,22 +1,48 @@
 package ch.unil.doplab.cinerate.domain;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.util.*;
 
 // Elias Mounerat
+// Phase 3 : un utilisateur = une ligne de la table "users"
+@Entity
+@Table(name = "users")
 public class User {
 
+    @Id
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "uuid", length = 36)
     private UUID uuid;
+    @Column(name = "first_name")
     private String firstName;
+    @Column(name = "last_name")
     private String lastName;
+    @Column(unique = true, nullable = false)
     private String username;
+    @Column(length = 100)
     private String password;
     private String email;
     private String role;
+    @Column(name = "registration_date")
     private LocalDate registrationDate;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_watchlist", joinColumns = @JoinColumn(name = "user_uuid"))
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "movie_uuid", length = 36)
     private Set<UUID> watchlist;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_watched", joinColumns = @JoinColumn(name = "user_uuid"))
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "movie_uuid", length = 36)
     private Set<UUID> watchedMovies;
-    private Map<UUID, Review> reviews;
+
+    // Les critiques écrites par l'utilisateur : c'est la table "reviews" qui garde le lien (colonne user_uuid)
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    private List<Review> reviews;
 
     public User() {
         this(null, null, null, null, null);
@@ -41,7 +67,7 @@ public class User {
         this.registrationDate = LocalDate.now();
         this.watchlist = new HashSet<>();
         this.watchedMovies = new HashSet<>();
-        this.reviews = new HashMap<>();
+        this.reviews = new ArrayList<>();
     }
 
     public void replaceWith(User user) {
@@ -213,29 +239,37 @@ public class User {
     }
 
     public Review getReview(UUID movieID) {
-        return reviews.get(movieID);
+        for (Review review : reviews) {
+            if (Objects.equals(review.getMovieID(), movieID)) {
+                return review;
+            }
+        }
+        return null;
     }
 
     public boolean hasReviewed(UUID movieID) {
-        return reviews.containsKey(movieID);
+        return getReview(movieID) != null;
     }
 
     public boolean putReview(Review review) {
-        return reviews.putIfAbsent(review.getMovieID(), review) == null;
+        if (hasReviewed(review.getMovieID())) {
+            return false;
+        }
+        return reviews.add(review);
     }
 
     public boolean removeReview(Review review) {
-        return reviews.remove(review.getMovieID()) != null;
+        return reviews.removeIf(r -> Objects.equals(r.getMovieID(), review.getMovieID()));
     }
 
     public List<Review> getReviews() {
-        return new ArrayList<>(reviews.values());
+        return new ArrayList<>(reviews);
     }
 
     public void setReviews(List<Review> reviews) {
-        this.reviews = new HashMap<>();
+        this.reviews = new ArrayList<>();
         for (Review review : reviews) {
-            this.reviews.put(review.getMovieID(), review);
+            putReview(review);
         }
     }
 

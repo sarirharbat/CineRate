@@ -41,6 +41,7 @@ public class MovieDetailBean implements Serializable {
     private List<Review> reviews = new ArrayList<>();
     private List<Movie> similar = new ArrayList<>();
     private boolean inWatchlist;
+    private boolean watched;
 
     @PostConstruct
     public void init() {
@@ -117,6 +118,34 @@ public class MovieDetailBean implements Serializable {
     private void loadWatchlist() {
         var userId = currentUserId();
         inWatchlist = userId != null && theService.getWatchlist(userId).contains(movie.getUUID());
+        watched = userId != null && theService.getWatchedMovies(userId).contains(movie.getUUID());
+    }
+
+    // Elias Mounerat : bouton "Mark as watched" (le film va dans la liste "Already watched")
+    public void toggleWatched() {
+        var userId = currentUserId();
+        if (movie == null || userId == null) {
+            return;
+        }
+        try {
+            boolean done = watched
+                    ? theService.markAsUnwatched(userId, movie.getUUID().toString())
+                    : theService.markAsWatched(userId, movie);
+            if (done) {
+                watched = !watched;
+                if (watched) {
+                    inWatchlist = false; // un film vu quitte la watchlist
+                }
+                notify(FacesMessage.SEVERITY_INFO, watched
+                        ? movie.getTitle() + " was marked as watched."
+                        : movie.getTitle() + " was removed from your watched movies.");
+            } else {
+                notify(FacesMessage.SEVERITY_ERROR, "Your watched movies could not be updated.");
+            }
+        } catch (WebApplicationException | ProcessingException e) {
+            log.warning("Watched update failed: " + e.getMessage());
+            notify(FacesMessage.SEVERITY_ERROR, "Your watched movies could not be updated.");
+        }
     }
 
     public void toggleWatchlist() {
@@ -133,6 +162,9 @@ public class MovieDetailBean implements Serializable {
             }
             if (done) {
                 inWatchlist = !inWatchlist;
+                if (inWatchlist) {
+                    watched = false; // remis dans la watchlist : il n'est plus dans les films vus
+                }
                 notify(FacesMessage.SEVERITY_INFO, inWatchlist
                         ? movie.getTitle() + " was added to your watchlist."
                         : movie.getTitle() + " was removed from your watchlist.");
@@ -184,5 +216,13 @@ public class MovieDetailBean implements Serializable {
 
     public boolean isInWatchlist() {
         return inWatchlist;
+    }
+
+    public boolean isWatched() {
+        return watched;
+    }
+
+    public boolean isLoggedIn() {
+        return currentUserId() != null;
     }
 }

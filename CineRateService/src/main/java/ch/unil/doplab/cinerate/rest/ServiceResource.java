@@ -18,7 +18,7 @@ public class ServiceResource {
     @Produces(MediaType.TEXT_PLAIN)
     @Path("/reset")
     public Response reset() {
-        state.init();
+        state.reset(); // Phase 3 : vide la base et remet les données de départ
         return Response.ok("CineRate Service was reset at " + LocalDateTime.now()).build();
     }
 }

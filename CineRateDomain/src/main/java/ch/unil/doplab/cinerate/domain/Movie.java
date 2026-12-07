@@ -1,28 +1,65 @@
 package ch.unil.doplab.cinerate.domain;
 
+import jakarta.persistence.*;
+
 import java.util.*;
 
 // Elias Mounerat
+// Phase 3 : un film = une ligne de la table "movies".
+// Les listes (genres, acteurs, mots-clés) vont dans des petites tables liées au film.
+@Entity
+@Table(name = "movies")
 public class Movie {
 
     public static final int minRating = Rating.ONE.getValue();
     public static final int maxRating = Rating.TEN.getValue();
     public static final int noRating = Rating.NO_RATING.getValue();
 
+    @Id
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "uuid", length = 36)
     private UUID uuid;
     private String title;
+    @Column(name = "release_year")
     private int releaseYear;
+    @Column(length = 2000)
     private String synopsis;
     private int duration;
+    @Column(name = "poster_url", length = 500)
     private String posterUrl;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "movie_genres", joinColumns = @JoinColumn(name = "movie_uuid"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "genre")
     private Set<Genre> genres;
+
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "director_uuid", length = 36)
     private UUID directorID;
+    @Column(name = "director_name")
     private String directorName;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "movie_cast", joinColumns = @JoinColumn(name = "movie_uuid"))
+    @OrderColumn(name = "position")
+    @Convert(converter = UUIDConverter.class)
+    @Column(name = "actor_uuid", length = 36)
     private List<UUID> cast;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "movie_keywords", joinColumns = @JoinColumn(name = "movie_uuid"))
+    @Column(name = "keyword")
     private Set<String> keywords;
+
+    @Column(name = "rating_average")
     private double ratingAverage;
+    @Column(name = "rating_count")
     private long ratingCount;
-    private Map<UUID, Review> reviews;
+
+    // Les critiques du film : c'est la table "reviews" qui garde le lien (colonne movie_uuid)
+    @OneToMany(mappedBy = "movie", fetch = FetchType.EAGER)
+    private List<Review> reviews;
 
     public Movie() {
         this(null, null, 0, null, 0, null);
@@ -58,7 +95,7 @@ public class Movie {
         this.keywords = new TreeSet<>();
         this.ratingAverage = noRating;
         this.ratingCount = 0;
-        this.reviews = new HashMap<>();
+        this.reviews = new ArrayList<>();
     }
 
     public void replaceWith(Movie movie) {
@@ -255,7 +292,8 @@ public class Movie {
     }
 
     public List<String> getKeywords() {
-        return new ArrayList<>(keywords);
+        // TreeSet : les mots-clés restent triés, même après lecture dans la base
+        return new ArrayList<>(new TreeSet<>(keywords));
     }
 
     public void setKeywords(List<String> keywords) {
@@ -317,29 +355,37 @@ public class Movie {
     }
 
     public Review getReview(UUID userID) {
-        return reviews.get(userID);
+        for (Review review : reviews) {
+            if (Objects.equals(review.getUserID(), userID)) {
+                return review;
+            }
+        }
+        return null;
     }
 
     public boolean hasReviewFrom(UUID userID) {
-        return reviews.containsKey(userID);
+        return getReview(userID) != null;
     }
 
     public boolean putReview(Review review) {
-        return reviews.putIfAbsent(review.getUserID(), review) == null;
+        if (hasReviewFrom(review.getUserID())) {
+            return false;
+        }
+        return reviews.add(review);
     }
 
     public boolean removeReview(Review review) {
-        return reviews.remove(review.getUserID()) != null;
+        return reviews.removeIf(r -> Objects.equals(r.getUserID(), review.getUserID()));
     }
 
     public List<Review> getReviews() {
-        return new ArrayList<>(reviews.values());
+        return new ArrayList<>(reviews);
     }
 
     public void setReviews(List<Review> reviews) {
-        this.reviews = new HashMap<>();
+        this.reviews = new ArrayList<>();
         for (Review review : reviews) {
-            this.reviews.put(review.getUserID(), review);
+            putReview(review);
         }
     }
 

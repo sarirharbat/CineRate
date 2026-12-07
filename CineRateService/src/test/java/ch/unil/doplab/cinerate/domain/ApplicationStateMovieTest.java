@@ -1,6 +1,7 @@
 package ch.unil.doplab.cinerate.domain;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -10,6 +11,9 @@ import static ch.unil.doplab.cinerate.domain.Utils.printMethodName;
 import static org.junit.jupiter.api.Assertions.*;
 
 // Klisman Kodra
+// Phase 3 : ApplicationState utilise maintenant la base MySQL (EntityManager),
+// ces tests ne peuvent plus tourner sans le serveur Payara. On les garde pour la phase 2.
+@Disabled("Phase 3: ApplicationState needs the MySQL database (run inside Payara)")
 class ApplicationStateMovieTest {
 
     private static final UUID aliceID = UUID.fromString("1ead1a6d-7d30-4e2d-96ad-37f620949a9b");
@@ -21,7 +25,7 @@ class ApplicationStateMovieTest {
     @BeforeEach
     void setUp() {
         state = new ApplicationState();
-        state.init();
+        // state.init(); // phase 2 : les données étaient en mémoire
     }
 
     private static Set<String> titles(List<Movie> movies) {
@@ -387,7 +391,7 @@ class ApplicationStateMovieTest {
         var data = data("Changed", 2010, null, List.of(), List.of(), List.of());
         state.setMovie(shutterIslandID, data);
 
-        state.init();
+        // state.init(); // phase 2 : les données étaient en mémoire
 
         assertEquals(Set.of(inceptionID, shutterIslandID, nightmareID), state.getAllMovies().keySet());
         assertEquals("Shutter Island", state.getMovie(shutterIslandID).getTitle());

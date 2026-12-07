@@ -88,7 +88,8 @@
                             </ui:fragment>
                         </dl>
 
-                        <h:form id="actions" styleClass="cr-form cr-actions">
+                        <h:form id="actions" styleClass="cr-form cr-actions"
+                                rendered="#{movieDetailBean.loggedIn}">
                             <p:growl id="growl" life="3500"/>
                             <p:commandButton id="watchlistButton"
                                              value="#{movieDetailBean.inWatchlist ? 'In your watchlist' : 'Add to watchlist'}"
@@ -96,7 +97,19 @@
                                              styleClass="cr-btn #{movieDetailBean.inWatchlist ? 'cr-btn-ghost' : ''}"
                                              action="#{movieDetailBean.toggleWatchlist}"
                                              process="@this" update="@form"/>
+                            <!-- Elias Mounerat : marquer le film comme vu -->
+                            <p:commandButton id="watchedButton"
+                                             value="#{movieDetailBean.watched ? 'Watched' : 'Mark as watched'}"
+                                             icon="#{movieDetailBean.watched ? 'pi pi-check-circle' : 'pi pi-eye'}"
+                                             styleClass="cr-btn cr-btn-ghost"
+                                             action="#{movieDetailBean.toggleWatched}"
+                                             process="@this" update="@form"/>
                         </h:form>
+                        <!-- Visiteur sans compte : il doit se connecter pour garder un film -->
+                        <h:panelGroup layout="block" styleClass="cr-actions"
+                                      rendered="#{not movieDetailBean.loggedIn}">
+                            <h:link outcome="Login" value="Log in to save this movie" styleClass="btn-yellow"/>
+                        </h:panelGroup>
                     </div>
                 </section>
 

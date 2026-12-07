@@ -2,6 +2,7 @@ package ch.unil.doplab.cinerate.web;
 
 import ch.unil.doplab.cinerate.domain.ApplicationState;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -12,6 +13,9 @@ import static ch.unil.doplab.cinerate.domain.Utils.printMethodName;
 import static org.junit.jupiter.api.Assertions.*;
 
 // Klisman Kodra
+// Phase 3 : ApplicationState utilise maintenant la base MySQL (EntityManager),
+// ces tests ne peuvent plus tourner sans le serveur Payara. On les garde pour la phase 2.
+@Disabled("Phase 3: ApplicationState needs the MySQL database (run inside Payara)")
 class CatalogueBeanTest {
 
     private CatalogueBean bean;
@@ -19,7 +23,7 @@ class CatalogueBeanTest {
     @BeforeEach
     void setUp() {
         var state = new ApplicationState();
-        state.init();
+        // state.init(); // phase 2 : les données étaient en mémoire
         bean = new CatalogueBean();
         bean.setState(state);
         bean.init();
