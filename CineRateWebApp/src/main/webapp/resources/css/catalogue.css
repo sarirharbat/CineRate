@@ -873,3 +873,35 @@ a.home-link:hover h4, a.home-link.rank-row:hover b {
 a.home-link.rank-row {
     color: #ffffff;
 }
+
+/* Elias Mounerat : boutons "Add to watchlist" et "Mark as watched" côte à côte */
+.cr .cr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Affiches TMDB sur la page d'accueil */
+.home-card .poster {
+    overflow: hidden;
+}
+
+.home-card .poster img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.home-card .poster .badge {
+    z-index: 1;
+}
+
+
+.home-footer.tmdb-credit {
+    margin-top: 6px;
+    font-size: 11px;
+}

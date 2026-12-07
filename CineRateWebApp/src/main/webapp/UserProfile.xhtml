@@ -15,28 +15,27 @@
 
     <ui:define name="section-content">
         <p:outputLabel for="@next" value="Basic Information"/>
+        <!-- Pendant qu'on tape, on met à jour seulement le bouton Update (pas tout le formulaire),
+             sinon le formulaire est redessiné et le clic sur Update se perd -->
         <h:form id="basicInfo">
             <p:outputLabel for="@next" value="First Name" style="font-size: 12px;"/><br/>
             <p:inputText id="firstname" value="#{userBean.firstName}" required="true"
                          requiredMessage="First name is required.">
-                <p:ajax event="blur" update="basicInfo" listener="#{userBean.checkIfChanged()}"/>
-                <p:ajax event="keyup" update="basicInfo" listener="#{userBean.checkIfChanged()}"/>
+                <p:ajax event="input" delay="150" update="updateButton" listener="#{userBean.checkIfChanged()}"/>
             </p:inputText>
             <p:message for="firstname" display="text"/>
             <br/>
             <p:outputLabel for="@next" value="Last Name" style="font-size: 12px;"/><br/>
             <p:inputText id="lastname" value="#{userBean.lastName}" required="true"
                          requiredMessage="Last name is required.">
-                <p:ajax event="blur" update="basicInfo" listener="#{userBean.checkIfChanged()}"/>
-                <p:ajax event="keyup" update="basicInfo" listener="#{userBean.checkIfChanged()}"/>
+                <p:ajax event="input" delay="150" update="updateButton" listener="#{userBean.checkIfChanged()}"/>
             </p:inputText>
             <p:message for="lastname" display="text"/>
             <br/>
             <p:outputLabel for="@next" value="Email" style="font-size: 12px;"/><br/>
             <p:inputText id="email" value="#{userBean.email}" required="true"
                          requiredMessage="Email is required." validatorMessage="Incorrect email.">
-                <p:ajax event="blur" update="basicInfo" listener="#{userBean.checkIfChanged()}"/>
-                <p:ajax event="keyup" update="basicInfo" listener="#{userBean.checkIfChanged()}"/>
+                <p:ajax event="input" delay="150" update="updateButton" listener="#{userBean.checkIfChanged()}"/>
                 <f:validateRegex pattern="^[^@]+@[^@]+\.[^@]+$"/>
             </p:inputText>
             <p:message for="email" display="text"/>
@@ -44,8 +43,7 @@
             <p:outputLabel for="@next" value="Username" style="font-size: 12px;"/><br/>
             <p:inputText id="username" value="#{userBean.username}" required="true"
                          requiredMessage="Username is required.">
-                <p:ajax event="blur" update="basicInfo" listener="#{userBean.checkIfChanged()}"/>
-                <p:ajax event="keyup" update="basicInfo" listener="#{userBean.checkIfChanged()}"/>
+                <p:ajax event="input" delay="150" update="updateButton" listener="#{userBean.checkIfChanged()}"/>
             </p:inputText>
             <p:message for="username" display="text"/>
             <br/>
@@ -108,7 +106,17 @@
 
         <p:outputLabel for="@next" value="Delete Account"/>
         <h:form id="deleteAccountForm">
-            <p:commandButton id="deleteButton" value="Delete my account" action="#{userBean.deleteUser()}"/>
+            <!-- On demande une confirmation : supprimer le compte efface aussi ses critiques dans la base -->
+            <p:commandButton id="deleteButton" value="Delete my account" action="#{userBean.deleteUser()}"
+                             icon="pi pi-trash" styleClass="btn-danger">
+                <p:confirm header="Delete my account"
+                           message="Your account, your reviews and your watchlist will be deleted for good. Continue?"
+                           icon="pi pi-exclamation-triangle"/>
+            </p:commandButton>
+            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" width="380">
+                <p:commandButton value="Yes, delete" type="button" styleClass="ui-confirmdialog-yes btn-danger"/>
+                <p:commandButton value="Cancel" type="button" styleClass="ui-confirmdialog-no"/>
+            </p:confirmDialog>
         </h:form>
     </ui:define>
 

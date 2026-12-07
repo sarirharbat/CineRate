@@ -55,7 +55,8 @@ public class LoginBean implements Serializable {
     public String logout() {
         invalidateSession();
         reset();
-        return "Login?faces-redirect=true";
+        // Après la déconnexion, on revient sur la page d'accueil (accessible sans compte)
+        return "Home?faces-redirect=true";
     }
 
     public String getUsername() {

@@ -20,8 +20,16 @@
             <a href="#most-reviewed">Most reviewed</a>
         </div>
         <div class="home-nav-buttons">
-            <h:link outcome="Login" value="Log in" styleClass="btn-outline"/>
-            <h:link outcome="Register" value="Sign up" styleClass="btn-yellow"/>
+            <!-- Visiteur : se connecter / s'inscrire -->
+            <h:link outcome="Login" value="Log in" styleClass="btn-outline"
+                    rendered="#{empty sessionScope['uuid']}"/>
+            <h:link outcome="Register" value="Sign up" styleClass="btn-yellow"
+                    rendered="#{empty sessionScope['uuid']}"/>
+            <!-- Utilisateur connecté : accès direct à l'application -->
+            <h:link outcome="Catalogue" value="Browse movies" styleClass="btn-outline"
+                    rendered="#{not empty sessionScope['uuid']}"/>
+            <h:link outcome="UserProfile" value="My profile" styleClass="btn-yellow"
+                    rendered="#{not empty sessionScope['uuid']}"/>
         </div>
     </div>
 
@@ -70,8 +78,14 @@
                     <h:link outcome="MovieDetail" styleClass="movie home-link">
                         <f:param name="id" value="#{movie.UUID}"/>
                         <div class="poster #{movieDisplay.tone(movie)}">
+                            <h:graphicImage value="#{movie.posterUrl}" alt="#{movie.title}"
+                                            styleClass="poster-img"
+                                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
+                                            rendered="#{movieDisplay.hasPoster(movie)}"/>
                             <span class="badge">&#9733; #{movieDisplay.rating(movie)}</span>
-                            <b>#{movie.title}</b>
+                            <ui:fragment rendered="#{not movieDisplay.hasPoster(movie)}">
+                                <b>#{movie.title}</b>
+                            </ui:fragment>
                         </div>
                         <h4>#{movie.title}</h4>
                         <small>#{movie.releaseYear} &#183; #{movieDisplay.genres(movie)}</small>
@@ -98,10 +112,14 @@
         <!-- Appel a s'inscrire -->
         <div class="home-cta">
             <h2>Ready to share your taste?</h2>
-            <h:link outcome="Register" value="Create my free account" styleClass="btn-yellow"/>
+            <h:link outcome="Register" value="Create my free account" styleClass="btn-yellow"
+                    rendered="#{empty sessionScope['uuid']}"/>
+            <h:link outcome="Catalogue" value="Browse movies" styleClass="btn-yellow"
+                    rendered="#{not empty sessionScope['uuid']}"/>
         </div>
 
         <p class="home-footer">CineRate &#183; UNIL Software Architecture 2026</p>
+        <p class="home-footer tmdb-credit">Movie data and posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
     </div>
 </h:body>
 </html>

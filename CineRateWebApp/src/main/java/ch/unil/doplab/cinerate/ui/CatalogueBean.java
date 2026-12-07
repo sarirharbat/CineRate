@@ -15,6 +15,7 @@ import jakarta.ws.rs.WebApplicationException;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -50,6 +51,7 @@ public class CatalogueBean implements Serializable {
     private String director;
     private String actor;
     private String sort = SORT_RATING;
+    private Movie spotlight;
 
     @PostConstruct
     public void init() {
@@ -131,11 +133,17 @@ public class CatalogueBean implements Serializable {
         return switch (sort) {
             case SORT_YEAR -> Comparator.comparingInt(Movie::getReleaseYear).reversed().thenComparing(byTitle);
             case SORT_TITLE -> byTitle;
-            // Les films sans note passent après les films notés
-            default -> Comparator.comparing((Movie m) -> m.getRatingCount() == 0)
-                    .thenComparing(Comparator.comparingDouble(Movie::getRatingAverage).reversed())
-                    .thenComparing(byTitle);
+            default -> byRating().thenComparing(byTitle);
         };
+    }
+
+    // Les films sans note passent à la fin, et un film doit avoir au moins 3 notes
+    // pour être en haut du classement (un seul 10/10 ne suffit pas)
+    private static Comparator<Movie> byRating() {
+        return Comparator.comparing((Movie m) -> m.getRatingCount() == 0)
+                .thenComparing((Movie m) -> m.getRatingCount() < MovieDisplay.MIN_RATINGS_FOR_TOP)
+                .thenComparing(Comparator.comparingDouble(Movie::getRatingAverage).reversed())
+                .thenComparing(Comparator.comparingLong(Movie::getRatingCount).reversed());
     }
 
     public void toggleGenre(String label) {
@@ -184,15 +192,12 @@ public class CatalogueBean implements Serializable {
         return new ArrayList<>(labels);
     }
 
-    // Le film le mieux noté, mis en avant en haut de la page
+    // Le film le mieux noté (avec au moins 3 notes), mis en avant en haut de la page
     public Movie getSpotlight() {
-        Movie best = null;
-        for (Movie movie : allMovies) {
-            if (best == null || movie.getRatingAverage() > best.getRatingAverage()) {
-                best = movie;
-            }
+        if (spotlight == null && !allMovies.isEmpty()) {
+            spotlight = Collections.min(allMovies, byRating());
         }
-        return best;
+        return spotlight;
     }
 
     public boolean isSpotlightVisible() {

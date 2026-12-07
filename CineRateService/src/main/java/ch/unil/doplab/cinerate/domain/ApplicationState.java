@@ -248,7 +248,10 @@ public class ApplicationState {
     @Transactional
     public void addToWatchlist(UUID userId, UUID movieId) {
         requireMovie(movieId);
-        requireUser(userId).addToWatchlist(movieId);
+        var user = requireUser(userId);
+        // Un film déjà vu qui revient dans la watchlist n'est plus dans les films vus
+        user.markAsUnwatched(movieId);
+        user.addToWatchlist(movieId);
     }
 
     @Transactional
@@ -258,7 +261,16 @@ public class ApplicationState {
 
     @Transactional
     public void markAsWatched(UUID userId, UUID movieId) {
-        requireUser(userId).markAsWatched(movieId);
+        requireMovie(movieId);
+        var user = requireUser(userId);
+        if (user.hasWatched(movieId)) {
+            return; // déjà dans les films vus
+        }
+        // Depuis la page d'un film, on peut marquer "vu" un film qui n'est pas dans la watchlist
+        if (!user.isInWatchlist(movieId)) {
+            user.addToWatchlist(movieId);
+        }
+        user.markAsWatched(movieId);
     }
 
     @Transactional

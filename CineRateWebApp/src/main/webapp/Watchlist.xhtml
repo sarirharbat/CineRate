@@ -77,6 +77,13 @@
                                 <ui:include src="/WEB-INF/includes/MovieCard.xhtml"/>
 
                                 <div class="wl-movie-actions">
+                                    <!-- Elias Mounerat : le film part dans "Already watched" -->
+                                    <p:commandButton value="Mark as watched"
+                                                     icon="pi pi-eye"
+                                                     action="#{watchlistBean.markWatched(movie)}"
+                                                     process="@this"
+                                                     update="@form"
+                                                     styleClass="wl-remove wl-watched"/>
                                     <p:commandButton value="Remove"
                                                      action="#{watchlistBean.remove(movie)}"
                                                      process="@this"
@@ -88,6 +95,44 @@
                         </ui:repeat>
                     </div>
 
+                </h:panelGroup>
+
+                <!-- Elias Mounerat : les films déjà vus (table user_watched dans MySQL) -->
+                <h:panelGroup id="watched" layout="block" styleClass="wl-watched-section">
+                    <h2 class="wl-subtitle">
+                        Already watched
+                        <span class="wl-count-small">#{watchlistBean.watchedMovies.size()}</span>
+                    </h2>
+
+                    <h:panelGroup layout="block"
+                                  styleClass="wl-empty"
+                                  rendered="#{empty watchlistBean.watchedMovies}">
+                        <h3>Nothing here yet</h3>
+                        <p>When you have seen a movie, choose “Mark as watched”. It will move here.</p>
+                    </h:panelGroup>
+
+                    <div class="wl-poster-grid">
+                        <ui:repeat value="#{watchlistBean.watchedMovies}" var="movie">
+                            <article class="wl-movie is-watched">
+
+                                <ui:include src="/WEB-INF/includes/MovieCard.xhtml"/>
+
+                                <div class="wl-movie-actions">
+                                    <p:commandButton value="Watch again"
+                                                     action="#{watchlistBean.backToWatchlist(movie)}"
+                                                     process="@this"
+                                                     update="@form"
+                                                     styleClass="wl-remove wl-watched"/>
+                                    <p:commandButton value="Remove"
+                                                     action="#{watchlistBean.markUnwatched(movie)}"
+                                                     process="@this"
+                                                     update="@form"
+                                                     styleClass="wl-remove"/>
+                                </div>
+
+                            </article>
+                        </ui:repeat>
+                    </div>
                 </h:panelGroup>
             </h:form>
         </div>

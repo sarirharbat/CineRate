@@ -19,6 +19,8 @@ import java.util.Objects;
 @ApplicationScoped
 public class MovieDisplay {
     private static final int POSTER_TONES = 6;
+    // Nombre de notes minimum pour apparaître en haut du classement (accueil et catalogue)
+    public static final int MIN_RATINGS_FOR_TOP = 3;
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
     // Sans image, chaque film garde toujours la même couleur d'affiche

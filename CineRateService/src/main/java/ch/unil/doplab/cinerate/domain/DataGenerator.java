@@ -1,15 +1,22 @@
 package ch.unil.doplab.cinerate.domain;
 
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonString;
+import jakarta.json.JsonValue;
 import jakarta.persistence.EntityManager;
 
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Logger;
 
 // Elias Mounerat
-// Phase 3 : remplit la base avec beaucoup de données "réalistes" mais inventées.
-// - 1200 films (titres tous différents)
+// Phase 3 : remplit la base avec beaucoup de données.
+// - Les films sont de VRAIS films, lus dans le fichier tmdb-movies.json (téléchargé une seule fois
+//   depuis TMDB avec tools/tmdb_download.py). Avec eux arrivent leurs réalisateurs et leurs acteurs.
+//   Si ce fichier n'existe pas, on invente 1200 films (titres tous différents).
 // - 1200 utilisateurs (noms d'utilisateur et emails tous différents)
 // - 3000 critiques (jamais deux critiques du même utilisateur sur le même film)
 // - 40 réalisateurs et 200 acteurs pour remplir les films
@@ -26,6 +33,10 @@ public class DataGenerator {
     public static final int ACTORS = 200;
     // Mot de passe de tous les utilisateurs générés (ex. : emma.muller1 / password123)
     public static final String GENERATED_PASSWORD = "password123";
+    // Le fichier des vrais films, dans CineRateService/src/main/resources
+    public static final String TMDB_FILE = "/tmdb-movies.json";
+    private static final int MAX_CAST = 5;
+    private static final int MAX_KEYWORDS = 6;
     private static final long SEED = 42;
 
     private static final String[] FIRST_NAMES = {
@@ -81,44 +92,210 @@ public class DataGenerator {
             "tries to rebuild a life after a terrible loss.",
             "finds an unexpected friend in the strangest place."};
 
+    // Une critique = une phrase d'ouverture (selon la note) + un détail + une conclusion.
+    // Avec le titre du film, chaque commentaire est différent (voir commentFor).
     private static final String[] GOOD_COMMENTS = {
             "Loved it, the story kept me hooked until the end.",
             "Beautiful images and a great soundtrack.",
             "One of the best movies I have seen this year.",
             "The actors are amazing, especially the main character.",
             "Smart, moving and very well directed.",
-            "I would happily watch it again."};
+            "A real surprise, much better than I expected.",
+            "I had a great time from start to finish.",
+            "What a ride, I did not see the twist coming."};
 
     private static final String[] AVERAGE_COMMENTS = {
             "Not bad, but a bit too long.",
             "Good idea, but the ending is weak.",
             "Nice to watch once, nothing more.",
             "Some great scenes, some boring ones.",
-            "The first half is better than the second."};
+            "The first half is better than the second.",
+            "Entertaining, even if it is a bit predictable.",
+            "Solid, but it could have been so much more.",
+            "I liked it, but I will probably forget it soon."};
 
     private static final String[] BAD_COMMENTS = {
             "I was bored most of the time.",
             "The story makes no sense.",
             "Disappointing, I expected much more.",
             "Bad acting and a messy script.",
-            "Not my kind of movie at all."};
+            "Not my kind of movie at all.",
+            "Too slow, I almost fell asleep.",
+            "The trailer was better than the movie.",
+            "I really wanted to like it, but no."};
+
+    private static final String[] COMMENT_DETAILS = {
+            "The music fits every scene.",
+            "The dialogues sound very natural.",
+            "The camera work is really creative.",
+            "Some characters deserved more screen time.",
+            "The pace changes a lot in the middle.",
+            "The costumes and the sets look great.",
+            "The villain is the most interesting character.",
+            "The humour works better than I thought.",
+            "The special effects have aged a little.",
+            "The last twenty minutes are intense.",
+            "The opening scene sets the mood perfectly.",
+            "The editing is sometimes a bit rushed."};
+
+    private static final String[] COMMENT_ENDINGS = {
+            "I would recommend %s to my friends.",
+            "Watched %s with my family last weekend.",
+            "%s is worth it for the main actor alone.",
+            "I will remember %s for a while.",
+            "Saw %s at the cinema, the big screen helps.",
+            "%s is perfect for a rainy evening.",
+            "My partner liked %s more than I did.",
+            "I might give %s another chance one day."};
 
     private final EntityManager em;
     private final Random random = new Random(SEED);
     private int counter = 0;
+    private final Set<String> usedComments = new HashSet<>();
 
     public DataGenerator(EntityManager em) {
         this.em = em;
     }
 
     public void generate() {
-        var directors = generateDirectors();
-        var actors = generateActors();
-        var movies = generateMovies(directors, actors);
+        List<Movie> movies;
+        try (InputStream input = DataGenerator.class.getResourceAsStream(TMDB_FILE)) {
+            if (input != null) {
+                movies = importTmdbMovies(input);
+            } else {
+                log.info(TMDB_FILE + " not found: generating invented movies");
+                movies = generateMovies(generateDirectors(), generateActors());
+            }
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Could not read " + TMDB_FILE, e);
+        }
         var users = generateUsers(movies);
         generateReviews(users, movies);
         log.info("Generated " + movies.size() + " movies, " + users.size() + " users, " + REVIEWS + " reviews");
     }
+
+    // ---------------------------------------------------------------------------------
+    // Vrais films (TMDB)
+    // ---------------------------------------------------------------------------------
+
+    private List<Movie> importTmdbMovies(InputStream input) {
+        JsonObject root;
+        try (var reader = Json.createReader(input)) {
+            root = reader.readObject();
+        }
+        // Les films, acteurs et réalisateurs de départ (Inception, DiCaprio, Nolan...) existent déjà :
+        // on les réutilise au lieu de créer des doublons
+        var titles = new HashMap<String, Movie>();
+        for (Movie movie : em.createQuery("SELECT m FROM Movie m", Movie.class).getResultList()) {
+            titles.put(movie.getTitle().toLowerCase(Locale.ROOT), movie);
+        }
+        var directors = new HashMap<String, Director>();
+        for (Director director : em.createQuery("SELECT d FROM Director d", Director.class).getResultList()) {
+            directors.put(director.getFullName().toLowerCase(Locale.ROOT), director);
+        }
+        var actors = new HashMap<String, Actor>();
+        for (Actor actor : em.createQuery("SELECT a FROM Actor a", Actor.class).getResultList()) {
+            actors.put(actor.getFullName().toLowerCase(Locale.ROOT), actor);
+        }
+
+        var movies = new ArrayList<Movie>();
+        for (JsonValue value : root.getJsonArray("movies")) {
+            var data = value.asJsonObject();
+            var title = data.getString("title", "").trim();
+            int year = data.getInt("year", 0);
+            if (title.isEmpty() || year <= 0) {
+                continue;
+            }
+            var poster = data.getString("posterUrl", null);
+            var existing = titles.get(title.toLowerCase(Locale.ROOT));
+            if (existing != null) {
+                // Film de départ ou titre déjà vu : on garde un seul film (titres uniques), avec son affiche
+                if (existing.getPosterUrl() == null && poster != null) {
+                    existing.setPosterUrl(poster);
+                }
+                continue;
+            }
+            var movie = new Movie(UUID.nameUUIDFromBytes(("tmdb-movie-" + data.getInt("tmdbId")).getBytes()),
+                    title, year, blankToNull(data.getString("overview", null)), data.getInt("runtime", 0), poster);
+            for (String label : strings(data, "genres")) {
+                try {
+                    movie.addGenre(Genre.fromLabel(label));
+                } catch (IllegalArgumentException e) {
+                    // genre TMDB inconnu chez nous : on l'ignore
+                }
+            }
+            var keywords = strings(data, "keywords");
+            for (int i = 0; i < Math.min(MAX_KEYWORDS, keywords.size()); i++) {
+                movie.addKeyword(keywords.get(i));
+            }
+            var directorName = blankToNull(data.getString("director", null));
+            if (directorName != null) {
+                var key = directorName.toLowerCase(Locale.ROOT);
+                var director = directors.get(key);
+                if (director == null) {
+                    var name = splitName(directorName);
+                    director = new Director(UUID.nameUUIDFromBytes(("tmdb-director-" + key).getBytes()),
+                            name[0], name[1], null, null);
+                    em.persist(director);
+                    directors.put(key, director);
+                }
+                movie.setDirector(director);
+            }
+            var cast = strings(data, "cast");
+            for (int i = 0; i < Math.min(MAX_CAST, cast.size()); i++) {
+                var key = cast.get(i).trim().toLowerCase(Locale.ROOT);
+                if (key.isEmpty()) {
+                    continue;
+                }
+                var actor = actors.get(key);
+                if (actor == null) {
+                    var name = splitName(cast.get(i).trim());
+                    actor = new Actor(UUID.nameUUIDFromBytes(("tmdb-actor-" + key).getBytes()),
+                            name[0], name[1], null, null);
+                    em.persist(actor);
+                    actors.put(key, actor);
+                }
+                if (!movie.hasActor(actor.getUUID())) {
+                    movie.addActor(actor);
+                }
+            }
+            em.persist(movie);
+            titles.put(title.toLowerCase(Locale.ROOT), movie);
+            movies.add(movie);
+        }
+        log.info("Imported " + movies.size() + " real movies from TMDB, " + directors.size() + " directors, "
+                + actors.size() + " actors");
+        return movies;
+    }
+
+    private static List<String> strings(JsonObject data, String name) {
+        var result = new ArrayList<String>();
+        if (data.containsKey(name) && data.get(name).getValueType() == JsonValue.ValueType.ARRAY) {
+            for (JsonValue value : data.getJsonArray(name)) {
+                if (value instanceof JsonString text) {
+                    result.add(text.getString());
+                }
+            }
+        }
+        return result;
+    }
+
+    // "Christopher Nolan" -> prénom "Christopher", nom "Nolan"
+    private static String[] splitName(String fullName) {
+        int space = fullName.lastIndexOf(' ');
+        if (space < 0) {
+            return new String[]{fullName, ""};
+        }
+        return new String[]{fullName.substring(0, space), fullName.substring(space + 1)};
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    // ---------------------------------------------------------------------------------
+    // Données inventées (si tmdb-movies.json est absent)
+    // ---------------------------------------------------------------------------------
 
     private List<Director> generateDirectors() {
         var directors = new ArrayList<Director>();
@@ -240,7 +417,7 @@ public class DataGenerator {
                 continue; // une seule critique par utilisateur et par film
             }
             int value = randomRating();
-            var review = new Review(newId("review"), Rating.fromValue(value), commentFor(value));
+            var review = new Review(newId("review"), Rating.fromValue(value), commentFor(value, movie.getTitle()));
             review.post(user, movie); // met aussi à jour la moyenne du film
             review.setDate(LocalDateTime.now().minusDays(random.nextInt(700)).minusMinutes(random.nextInt(1440)));
             em.persist(review);
@@ -254,14 +431,16 @@ public class DataGenerator {
         return Math.max(Movie.minRating, Math.min(Movie.maxRating, value));
     }
 
-    private String commentFor(int rating) {
-        if (rating >= 8) {
-            return pick(GOOD_COMMENTS);
-        }
-        if (rating >= 5) {
-            return pick(AVERAGE_COMMENTS);
-        }
-        return pick(BAD_COMMENTS);
+    // Ouverture (selon la note) + détail + conclusion avec le titre : on recommence si le texte existe déjà
+    private String commentFor(int rating, String title) {
+        String[] openings = rating >= 8 ? GOOD_COMMENTS : rating >= 5 ? AVERAGE_COMMENTS : BAD_COMMENTS;
+        String comment;
+        int tries = 0;
+        do {
+            comment = pick(openings) + " " + pick(COMMENT_DETAILS) + " " + String.format(pick(COMMENT_ENDINGS), title);
+            tries++;
+        } while (!usedComments.add(comment) && tries < 50);
+        return comment;
     }
 
     private List<String[]> uniqueNames(int count) {

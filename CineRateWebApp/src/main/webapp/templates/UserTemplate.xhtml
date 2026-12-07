@@ -12,13 +12,23 @@
    <ui:define name = "title">CineRate User Template</ui:define>
 
    <ui:define name = "menu">
-      <h:link outcome="UserProfile" value="Profile"/>
-      <h:link outcome="Catalogue" value="Browse movies"/>
-      <h:link outcome="MyReviews" value="My Reviews"/>
-      <h:link outcome="Watchlist" value="My Watchlist"/>
-      <h:form>
-         <p:commandLink value="Logout" action="#{loginBean.logout}" process="@this" />
-      </h:form>
+      <!-- Connecté : le menu complet -->
+      <ui:fragment rendered="#{not empty sessionScope['uuid']}">
+         <h:link outcome="UserProfile" value="Profile"/>
+         <h:link outcome="Catalogue" value="Browse movies"/>
+         <h:link outcome="MyReviews" value="My Reviews"/>
+         <h:link outcome="Watchlist" value="My Watchlist"/>
+         <h:form>
+            <p:commandLink value="Logout" action="#{loginBean.logout}" process="@this" />
+         </h:form>
+      </ui:fragment>
+      <!-- Visiteur sans compte : il peut parcourir les films, puis se connecter -->
+      <ui:fragment rendered="#{empty sessionScope['uuid']}">
+         <h:link outcome="Home" value="Home"/>
+         <h:link outcome="Catalogue" value="Browse movies"/>
+         <h:link outcome="Login" value="Log in"/>
+         <h:link outcome="Register" value="Sign up"/>
+      </ui:fragment>
    </ui:define>
 
    <ui:define name="section-title">User Section Title</ui:define>

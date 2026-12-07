@@ -3,6 +3,12 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
+    <!-- Le navigateur redemande les fichiers CSS à chaque fois (sinon il garde une ancienne version pendant 7 jours) -->
+    <context-param>
+        <param-name>com.sun.faces.defaultResourceMaxAge</param-name>
+        <param-value>0</param-value>
+    </context-param>
+
     <context-param>
         <param-name>primefaces.THEME</param-name>
         <param-value>luna-blue</param-value>

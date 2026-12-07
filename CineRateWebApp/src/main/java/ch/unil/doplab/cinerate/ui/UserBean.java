@@ -88,18 +88,27 @@ public class UserBean extends User implements Serializable {
         }
     }
 
-    public void updateUser() {
+    // Retourne la page du profil rechargée : le titre "Prénom Nom | Profile" montre tout de suite les changements
+    public String updateUser() {
         try {
             if (this.getUUID() != null) {
                 this.setPassword(null);
                 theService.setUser(this);
                 theUser = theService.getUser(this.getUUID().toString());
+                replaceWith(theUser);
                 changed = false;
+                // Le nom d'utilisateur est aussi gardé dans la session : on le met à jour
+                var session = LoginBean.getSession(false);
+                if (session != null) {
+                    session.setAttribute("username", theUser.getUsername());
+                }
+                return "UserProfile?faces-redirect=true";
             }
         } catch (Exception e) {
             dialogMessage = e.getMessage();
             PrimeFaces.current().executeScript("PF('updateErrorDialog').show();");
         }
+        return null;
     }
 
     public void savePasswordChange() {
