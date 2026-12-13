@@ -19,6 +19,8 @@
         <h:outputStylesheet name="css/catalogue.css"/>
 
         <div class="cr">
+
+<h:outputLink value="#{facesContext.externalContext.requestContextPath}/resources/curated-credits.txt" target="_blank" styleClass="cr-data-note">Editorial sources and photo credits</h:outputLink>
             <header class="cr-head">
                 <p class="cr-eyebrow">Catalogue</p>
                 <h1 class="cr-title">Find your next movie</h1>
@@ -26,6 +28,8 @@
                     #{catalogueBean.totalCount} movies to explore. Forgot the title?
                     Type an actor, a director, a genre or a theme.
                 </p>
+                <p class="cr-data-note">Scores come from CineRate reviews, including generated demo data.
+                    Unrated means nobody on CineRate has rated the film yet.</p>
             </header>
 
             <h:panelGroup layout="block" styleClass="cr-empty" rendered="#{not catalogueBean.serviceAvailable}">
@@ -100,6 +104,16 @@
                 </div>
 
                 <p:outputPanel id="results" layout="block">
+            <h:panelGroup layout="block" styleClass="cr-person-profile" rendered="#{not empty curatedFeatures.profile(catalogueBean.query)}">
+                <h:graphicImage value="#{curatedFeatures.profile(catalogueBean.query).photo}" alt="#{curatedFeatures.profile(catalogueBean.query).name}"/>
+                <div>
+                    <p class="cr-eyebrow">#{curatedFeatures.profile(catalogueBean.query).role} spotlight</p>
+                    <h1>#{curatedFeatures.profile(catalogueBean.query).name}</h1>
+                    <p>#{curatedFeatures.profile(catalogueBean.query).bio}</p>
+                    <h:outputLink value="#{curatedFeatures.profile(catalogueBean.query).source}" target="_blank" rel="noopener noreferrer">Biography source</h:outputLink>
+                    <p class="cr-data-note">Explore their films available in CineRate below.</p>
+                </div>
+            </h:panelGroup>
 
                     <ui:fragment rendered="#{catalogueBean.spotlightVisible}">
                         <section class="cr-spotlight #{movieDisplay.tone(catalogueBean.spotlight)}">

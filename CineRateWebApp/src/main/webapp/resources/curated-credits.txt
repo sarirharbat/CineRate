@@ -1,0 +1,76 @@
+CineRate actor sources and credits
+
+All displayed ratings are now calculated from CineRate reviews. The student database includes synthetic reviews marked [Generated demo]. No IMDb score snapshots are displayed.
+
+Actor introductions are original short summaries of biographical facts from:
+https://en.wikipedia.org/wiki/Leonardo_DiCaprio
+https://en.wikipedia.org/wiki/Morgan_Freeman
+https://en.wikipedia.org/wiki/Christian_Bale
+https://en.wikipedia.org/wiki/Timoth%C3%A9e_Chalamet
+
+Unmodified portrait images, retained locally for classroom demo reliability:
+Christian Bale: https://image.tmdb.org/t/p/original/7Pxez9J8fuPd2Mn9kex13YALrCQ.jpg
+Timothée Chalamet: https://www.themoviedb.org/person/1190668-timothee-chalamet/images/profiles
+Photo URL: https://image.tmdb.org/t/p/original/eNZRAbArxck5PGxKp6zzCeaTKwH.jpg
+Morgan Freeman: National Endowment for the Arts, https://www.arts.gov/honors/medals/morgan-freeman
+Photo URL: https://www.arts.gov/sites/default/files/styles/portrait/public/morgan-freeman-NMA-2016.png?itok=NvxwlrJS
+Leonardo DiCaprio: image hosted by Al Jazeera at
+https://www.aljazeera.net/wp-content/uploads/2016/01/544f7177-392d-4dd4-a748-abfee29e9341.jpeg?resize=1200%2C675
+All photographs remain the property of their respective owners; this credit is not a claim of ownership or a reuse licence.
+TMDB images: This product uses the TMDB API/data but is not endorsed or certified by TMDB.
+
+Additional selected people — 13 December 2026
+
+Christopher Nolan (Director)
+Biography facts: https://www.festival-cannes.com/en/p/christopher-nolan/
+Unmodified photograph source: https://wallpapercat.com/w/full/7/f/5/1350043-1363x2048-phone-hd-christopher-nolan-wallpaper-photo.jpg
+
+Denis Villeneuve (Director)
+Biography facts: https://en.wikipedia.org/wiki/Denis_Villeneuve
+Unmodified photograph source: https://images.mubicdn.net/images/cast_member/21817/cache-89757-1388535799/image-w856.jpg
+
+Frank Darabont (Director)
+Biography facts: https://entertainment.ie/person/frank-darabont/
+Unmodified photograph source: https://images.entertainment.ie/person/w780_nvOqAQhKtXdHtczgqanoCfltsxJ.jpg
+
+Francis Ford Coppola (Director)
+Biography facts: https://www.afi.com/laa/francis-ford-coppola/
+Unmodified photograph source: https://iv1.lisimg.com/image/19669180/740full-francis-ford-coppola.jpg
+
+Zendaya (Actor)
+Biography facts: https://www.biography.com/actors/zendaya
+Unmodified photograph source: https://www.gethucinema.com/gcthumb/1760015621_Zendaya-92.jpg
+
+Florence Pugh (Actor)
+Biography facts: https://en.wikipedia.org/wiki/Florence_Pugh
+Unmodified photograph source: https://image.tmdb.org/t/p/original/sWvpovWrOlvxL402cXZpEfnXrSM.jpg
+
+Robert Pattinson (Actor)
+Biography facts: https://en.wikipedia.org/wiki/Robert_Pattinson
+Unmodified photograph source: https://image.tmdb.org/t/p/original/3qZ09UE7lN6AtorfXFRYpEtSY93.jpg
+
+Jason Momoa (Actor)
+Biography facts: https://en.wikipedia.org/wiki/Jason_Momoa
+Unmodified photograph source: https://image.tmdb.org/t/p/original/4tlPH4cLJXOYYvvh2HMCkrfkDF.jpg
+
+Heath Ledger (Actor)
+Biography facts: https://en.wikipedia.org/wiki/Heath_Ledger
+Unmodified photograph source: https://image.tmdb.org/t/p/original/6voMp5X5g7GENVhdG2C7i9kH2Hh.jpg
+
+Al Pacino (Actor)
+Biography facts: https://en.wikipedia.org/wiki/Al_Pacino
+Unmodified photograph source: https://www.flickchart.com/_ipx/q_70/tmdb/t/p/original/m8HAAjq1T75JypKk0v1FFQn4ysZ.jpg
+
+Tim Robbins (Actor)
+Biography facts: https://en.wikipedia.org/wiki/Tim_Robbins
+Unmodified photograph source: https://image.tmdb.org/t/p/original/3FfJMIVwXgsIXbAT8ECBSZJAncR.jpg
+
+Marlon Brando (Actor)
+Biography facts: https://www.biography.com/people/marlon-brando-9224306
+Unmodified photograph source: https://hips.hearstapps.com/hmg-prod/images/gettyimages-527187002-square.jpg?resize=1200%3A%2A
+
+Updated portrait sources:
+nolan: https://image.tmdb.org/t/p/original/bP2c3niSthCLeJ3qY1mK4ksWXmD.jpg
+coppola: https://image.tmdb.org/t/p/w780/IwGgkmW6IoJ9vuNF0T9CU3FYUX.jpg
+zendaya: https://image.tmdb.org/t/p/original/vh6ZBemAyZaDA1mE2ckxxIk1MDU.jpg
+Al Pacino: https://image.tmdb.org/t/p/original/m8HAAjq1T75JypKk0v1FFQn4ysZ.jpg

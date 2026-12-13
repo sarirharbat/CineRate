@@ -1,6 +1,9 @@
 package ch.unil.doplab.cinerate.domain;
 
 import jakarta.persistence.*;
+import jakarta.json.bind.annotation.JsonbTransient;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 import java.util.*;
 
@@ -22,6 +25,14 @@ public class Movie {
     private String title;
     @Column(name = "release_year")
     private int releaseYear;
+    @Column(name = "release_date")
+    private LocalDate releaseDate;
+    @Column(name = "release_region", length = 80)
+    private String releaseRegion;
+    @Column(name = "release_source", length = 500)
+    private String releaseSource;
+    @Column(name = "release_checked_on")
+    private LocalDate releaseCheckedOn;
     @Column(length = 2000)
     private String synopsis;
     private int duration;
@@ -104,6 +115,10 @@ public class Movie {
         }
         this.title = movie.title;
         this.releaseYear = movie.releaseYear;
+        this.releaseDate = movie.releaseDate;
+        this.releaseRegion = movie.releaseRegion;
+        this.releaseSource = movie.releaseSource;
+        this.releaseCheckedOn = movie.releaseCheckedOn;
         this.synopsis = movie.synopsis;
         this.duration = movie.duration;
         this.posterUrl = movie.posterUrl;
@@ -123,7 +138,15 @@ public class Movie {
         }
         if (movie.releaseYear != 0) {
             this.releaseYear = movie.releaseYear;
+        this.releaseDate = movie.releaseDate;
+        this.releaseRegion = movie.releaseRegion;
+        this.releaseSource = movie.releaseSource;
+        this.releaseCheckedOn = movie.releaseCheckedOn;
         }
+        if (movie.releaseDate != null) this.releaseDate = movie.releaseDate;
+        if (movie.releaseRegion != null) this.releaseRegion = movie.releaseRegion;
+        if (movie.releaseSource != null) this.releaseSource = movie.releaseSource;
+        if (movie.releaseCheckedOn != null) this.releaseCheckedOn = movie.releaseCheckedOn;
         if (movie.synopsis != null) {
             this.synopsis = movie.synopsis;
         }
@@ -172,6 +195,31 @@ public class Movie {
 
     public void setReleaseYear(int releaseYear) {
         this.releaseYear = releaseYear;
+    }
+
+    public LocalDate getReleaseDate() { return releaseDate; }
+    public void setReleaseDate(LocalDate value) { releaseDate = value; }
+    public String getReleaseRegion() { return releaseRegion; }
+    public void setReleaseRegion(String value) { releaseRegion = value; }
+    public String getReleaseSource() { return releaseSource; }
+    public void setReleaseSource(String value) { releaseSource = value; }
+    public LocalDate getReleaseCheckedOn() { return releaseCheckedOn; }
+    public void setReleaseCheckedOn(LocalDate value) { releaseCheckedOn = value; }
+
+    public boolean isReleasedOn(LocalDate today) {
+        // Existing catalogue entries have a year only. Keep those entries usable.
+        return releaseDate != null ? !today.isBefore(releaseDate) : releaseYear <= today.getYear();
+    }
+
+    @JsonbTransient
+    public boolean isUpcoming() {
+        return !isReleasedOn(LocalDate.now(ZoneId.of("Europe/Zurich")));
+    }
+
+    public void requireReleased() {
+        if (isUpcoming()) {
+            throw new IllegalStateException("Reviews and watched status open on the release date.");
+        }
     }
 
     public String getSynopsis() {

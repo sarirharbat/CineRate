@@ -78,7 +78,7 @@
 
                                 <div class="wl-movie-actions">
                                     <!-- Elias Mounerat : le film part dans "Already watched" -->
-                                    <p:commandButton value="Mark as watched"
+                                    <p:commandButton value="Mark as watched" rendered="#{not movie.upcoming}"
                                                      icon="pi pi-eye"
                                                      action="#{watchlistBean.markWatched(movie)}"
                                                      process="@this"

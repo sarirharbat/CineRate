@@ -39,14 +39,18 @@ public class HomeBean {
     }
 
     public List<Movie> getTopRated() {
-        var sorted = new ArrayList<>(movies);
-        // Comme dans le catalogue : au moins 3 notes pour être dans le top
-        sorted.sort(Comparator.comparing((Movie m) -> m.getRatingCount() == 0)
-                .thenComparing((Movie m) -> m.getRatingCount() < MovieDisplay.MIN_RATINGS_FOR_TOP)
-                .thenComparing(Comparator.comparingDouble(Movie::getRatingAverage).reversed())
+        // Only sufficiently rated movies belong in a section called "Top rated".
+        var sorted = new ArrayList<>(movies.stream()
+                .filter(m -> m.getRatingCount() >= MovieDisplay.MIN_RATINGS_FOR_TOP)
+                .toList());
+        sorted.sort(Comparator.comparingDouble(Movie::getRatingAverage).reversed()
                 .thenComparing(Comparator.comparingLong(Movie::getRatingCount).reversed())
                 .thenComparing(Movie::getTitle, String.CASE_INSENSITIVE_ORDER));
         return first(sorted, TOP_RATED_SIZE);
+    }
+
+    public List<Movie> getComingSoon() {
+        return first(ComingSoonBean.selectUpcoming(movies), 3);
     }
 
     public List<Movie> getMostReviewed() {

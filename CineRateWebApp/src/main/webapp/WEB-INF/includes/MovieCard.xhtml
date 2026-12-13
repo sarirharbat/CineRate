@@ -11,11 +11,19 @@
             <h:graphicImage value="#{movie.posterUrl}" alt="#{movie.title}"
                             rendered="#{movieDisplay.hasPoster(movie)}"/>
             <h:panelGroup styleClass="cr-poster-title" rendered="#{not movieDisplay.hasPoster(movie)}">#{movie.title}</h:panelGroup>
-            <span class="cr-badge #{movieDisplay.isRated(movie) ? '' : 'is-new'}">&#9733; #{movieDisplay.rating(movie)}</span>
+            <h:panelGroup styleClass="cr-badge is-upcoming" rendered="#{movie.upcoming}">Coming soon</h:panelGroup>
+            <ui:fragment rendered="#{not movie.upcoming}">
+            <span class="cr-badge #{movieDisplay.isRated(movie) ? '' : 'is-new'}"
+                  title="CineRate community score: #{movieDisplay.ratingCount(movie)}">&#9733; #{movieDisplay.rating(movie)}</span>
+            </ui:fragment>
         </div>
         <div class="cr-card-body">
             <span class="cr-card-title">#{movie.title}</span>
             <span class="cr-card-meta">#{movie.releaseYear} &#183; #{movieDisplay.genres(movie)}</span>
+            <h:panelGroup styleClass="cr-card-votes cr-release-date" rendered="#{movie.upcoming}">
+                #{movieDisplay.releaseDate(movie)} &#183; #{empty movie.releaseRegion ? 'Release date' : movie.releaseRegion}
+            </h:panelGroup>
+            <h:panelGroup styleClass="cr-card-votes" rendered="#{not movie.upcoming}">#{movieDisplay.ratingCount(movie)}</h:panelGroup>
         </div>
     </h:link>
 

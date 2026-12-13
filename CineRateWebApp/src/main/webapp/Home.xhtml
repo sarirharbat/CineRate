@@ -18,6 +18,7 @@
         <div class="home-nav-links">
             <a href="#top-rated">Top rated</a>
             <a href="#most-reviewed">Most reviewed</a>
+            <h:link outcome="ComingSoon" value="Coming soon"/>
         </div>
         <div class="home-nav-buttons">
             <!-- Visiteur : se connecter / s'inscrire -->
@@ -66,6 +67,20 @@
             </div>
         </div>
 
+        <h:panelGroup layout="block" styleClass="home-card cr home-coming-soon"
+                      rendered="#{not empty homeBean.comingSoon}">
+            <div class="home-card-title">
+                <h2>Coming soon <span>Worth the wait.</span></h2>
+                <h:link outcome="ComingSoon" value="Explore all &#8250;"/>
+            </div>
+            <p class="cr-sub">Swiss Romande releases. Save now, review after release.</p>
+            <div class="cr-release-preview">
+                <ui:repeat value="#{homeBean.comingSoon}" var="movie">
+                    <ui:include src="/WEB-INF/includes/MovieCard.xhtml"/>
+                </ui:repeat>
+            </div>
+        </h:panelGroup>
+
         <!-- Films les mieux notes (vrais films du service) - Klisman Kodra -->
         <h:panelGroup layout="block" styleClass="home-card" id="top-rated"
                       rendered="#{not empty homeBean.topRated}">
@@ -82,16 +97,18 @@
                                             styleClass="poster-img"
                                             style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
                                             rendered="#{movieDisplay.hasPoster(movie)}"/>
-                            <span class="badge">&#9733; #{movieDisplay.rating(movie)}</span>
+                            <span class="badge">★ #{movieDisplay.rating(movie)}</span>
                             <ui:fragment rendered="#{not movieDisplay.hasPoster(movie)}">
                                 <b>#{movie.title}</b>
                             </ui:fragment>
                         </div>
                         <h4>#{movie.title}</h4>
                         <small>#{movie.releaseYear} &#183; #{movieDisplay.genres(movie)}</small>
+                        <span class="home-votes">#{movieDisplay.ratingCount(movie)}</span>
                     </h:link>
                 </ui:repeat>
             </div>
+
         </h:panelGroup>
 
         <!-- Films les plus critiques (vrais films du service) - Klisman Kodra -->
@@ -118,8 +135,9 @@
                     rendered="#{not empty sessionScope['uuid']}"/>
         </div>
 
+<h:outputLink value="#{facesContext.externalContext.requestContextPath}/resources/curated-credits.txt" target="_blank" styleClass="cr-data-note">Editorial sources and photo credits</h:outputLink>
         <p class="home-footer">CineRate &#183; UNIL Software Architecture 2026</p>
-        <p class="home-footer tmdb-credit">Movie data and posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+        <p class="home-footer tmdb-credit">Catalogue data from TMDB; release picks from linked cinema and studio sources. Posters belong to their respective studios. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
     </div>
 </h:body>
 </html>

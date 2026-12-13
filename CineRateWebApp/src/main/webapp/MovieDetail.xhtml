@@ -54,6 +54,13 @@
                             </ui:repeat>
                         </div>
 
+                        <h:panelGroup layout="block" styleClass="cr-release-banner" rendered="#{movieDetailBean.movie.upcoming}">
+                            <span class="cr-release-pill">Coming soon</span>
+                            <strong>#{movieDisplay.releaseCountdown(movieDetailBean.movie)}</strong>
+                            <span>#{movieDisplay.releaseDate(movieDetailBean.movie)} &#183; #{movieDetailBean.movie.releaseRegion}</span>
+                        </h:panelGroup>
+                        <ui:fragment rendered="#{not movieDetailBean.movie.upcoming}">
+                        <p class="cr-data-note">CineRate community score · includes generated demo reviews</p>
                         <div class="cr-score">
                             <div class="cr-score-value">
                                 <span class="cr-score-big">#{movieDisplay.rating(movieDetailBean.movie)}</span>
@@ -68,6 +75,9 @@
                             </div>
                         </div>
 
+                        </ui:fragment>
+
+
                         <h:outputText styleClass="cr-synopsis cr-block" value="#{movieDetailBean.movie.synopsis}"
                                       rendered="#{not empty movieDetailBean.movie.synopsis}"/>
 
@@ -77,8 +87,8 @@
                                 <dd>#{empty movieDetailBean.movie.directorName ? 'Unknown' : movieDetailBean.movie.directorName}</dd>
                             </div>
                             <div>
-                                <dt>Released</dt>
-                                <dd>#{movieDetailBean.movie.releaseYear}</dd>
+                                <dt>#{movieDetailBean.movie.upcoming ? 'Release' : 'Released'}</dt>
+                                <dd>#{movieDisplay.releaseDate(movieDetailBean.movie)}</dd>
                             </div>
                             <ui:fragment rendered="#{movieDetailBean.movie.duration gt 0}">
                                 <div>
@@ -87,6 +97,12 @@
                                 </div>
                             </ui:fragment>
                         </dl>
+
+                        <h:panelGroup layout="block" styleClass="cr-data-note" rendered="#{not empty movieDetailBean.movie.releaseSource}">
+                            #{movieDetailBean.movie.releaseRegion} &#183;
+                            <h:outputLink value="#{movieDetailBean.movie.releaseSource}" target="_blank" rel="noopener noreferrer">Release source</h:outputLink>
+                            &#183; Checked #{movieDisplay.releaseCheckedOn(movieDetailBean.movie)}. Dates may change.
+                        </h:panelGroup>
 
                         <h:form id="actions" styleClass="cr-form cr-actions"
                                 rendered="#{movieDetailBean.loggedIn}">
@@ -98,7 +114,7 @@
                                              action="#{movieDetailBean.toggleWatchlist}"
                                              process="@this" update="@form"/>
                             <!-- Elias Mounerat : marquer le film comme vu -->
-                            <p:commandButton id="watchedButton"
+                            <p:commandButton id="watchedButton" rendered="#{not movieDetailBean.movie.upcoming}"
                                              value="#{movieDetailBean.watched ? 'Watched' : 'Mark as watched'}"
                                              icon="#{movieDetailBean.watched ? 'pi pi-check-circle' : 'pi pi-eye'}"
                                              styleClass="cr-btn cr-btn-ghost"
@@ -121,7 +137,9 @@
                             <ui:fragment rendered="#{not empty movieDetailBean.movie.directorName}">
                                 <h:link outcome="Catalogue" styleClass="cr-person">
                                     <f:param name="q" value="#{movieDetailBean.movie.directorName}"/>
-                                    <span class="cr-avatar is-accent">#{movieDisplay.initials(movieDetailBean.movie.directorName)}</span>
+                                    <h:graphicImage value="#{curatedFeatures.profile(movieDetailBean.movie.directorName).photo}" alt="#{movieDetailBean.movie.directorName}"
+                                                    styleClass="cr-avatar cr-person-photo" rendered="#{not empty curatedFeatures.profile(movieDetailBean.movie.directorName)}"/>
+                                    <h:panelGroup styleClass="cr-avatar is-accent" rendered="#{empty curatedFeatures.profile(movieDetailBean.movie.directorName)}">#{movieDisplay.initials(movieDetailBean.movie.directorName)}</h:panelGroup>
                                     <span class="cr-person-name">#{movieDetailBean.movie.directorName}</span>
                                     <span class="cr-person-role">Director</span>
                                 </h:link>
@@ -129,7 +147,9 @@
                             <ui:repeat value="#{movieDetailBean.cast}" var="actor">
                                 <h:link outcome="Catalogue" styleClass="cr-person">
                                     <f:param name="q" value="#{actor.fullName}"/>
-                                    <span class="cr-avatar">#{movieDisplay.initials(actor.fullName)}</span>
+                                    <h:graphicImage value="#{curatedFeatures.profile(actor.fullName).photo}" alt="#{actor.fullName}"
+                                                    styleClass="cr-avatar cr-person-photo" rendered="#{not empty curatedFeatures.profile(actor.fullName)}"/>
+                                    <h:panelGroup styleClass="cr-avatar" rendered="#{empty curatedFeatures.profile(actor.fullName)}">#{movieDisplay.initials(actor.fullName)}</h:panelGroup>
                                     <span class="cr-person-name">#{actor.fullName}</span>
                                     <span class="cr-person-role">Actor</span>
                                 </h:link>
@@ -154,6 +174,11 @@
 
                 <!-- Avis -->
                 <section class="cr-section" id="reviews">
+                    <h:panelGroup layout="block" styleClass="cr-release-lock" rendered="#{movieDetailBean.movie.upcoming}">
+                        <h2>Save the anticipation. Review the film.</h2>
+                        <p>Reviews open on #{movieDisplay.releaseDate(movieDetailBean.movie)}
+                            #{movieDetailBean.movie.releaseRegion}. Add it to your watchlist for now.</p>
+                    </h:panelGroup>
                     <div class="cr-section-head">
                         <h2 class="cr-section-title">Reviews</h2>
                         <span class="cr-count">#{movieDisplay.ratingCount(movieDetailBean.movie)}</span>
@@ -162,7 +187,7 @@
                         <p:messages id="reviewMessages" showDetail="false"/>
 
                         <h:form id="reviewForm" styleClass="cr-form"
-                                rendered="#{reviewBean.ready}">
+                                rendered="#{reviewBean.ready and not movieDetailBean.movie.upcoming}">
                             <div class="cr-review" style="margin-bottom: 24px;">
                                 <h3 class="cr-section-title">
                                     #{reviewBean.editing ? 'Edit your review' : 'Write a review'}
@@ -197,11 +222,11 @@
                         </h:form>
                     </h:panelGroup>
 
-                    <h:panelGroup layout="block" rendered="#{not reviewBean.loggedIn}">
+                    <h:panelGroup layout="block" rendered="#{not reviewBean.loggedIn and not movieDetailBean.movie.upcoming}">
                         <h:link outcome="Login" value="Log in to write a review"/>
                     </h:panelGroup>
                     <h:panelGroup layout="block" styleClass="cr-empty cr-empty-small"
-                                  rendered="#{empty movieDetailBean.reviews}">
+                                  rendered="#{empty movieDetailBean.reviews and not movieDetailBean.movie.upcoming}">
                         <p>No reviews yet. Be the first to say what you thought of #{movieDetailBean.movie.title}.</p>
                     </h:panelGroup>
 

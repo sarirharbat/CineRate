@@ -1,0 +1,122 @@
+{
+  "movies": [
+    {
+      "region": "CH Romande",
+      "checkedOn": "2026-12-12",
+      "title": "Dune: Part Three",
+      "releaseDate": "2026-12-16",
+      "duration": 151,
+      "director": "Denis Villeneuve",
+      "cast": [
+        "Timothée Chalamet",
+        "Zendaya",
+        "Florence Pugh",
+        "Robert Pattinson",
+        "Jason Momoa"
+      ],
+      "genres": [
+        "Adventure",
+        "Science Fiction"
+      ],
+      "keywords": [
+        "dune",
+        "arrakis",
+        "paul atreides",
+        "frank herbert"
+      ],
+      "synopsis": "Almost twenty years into Paul Atreides’ rule, a conspiracy threatens his empire. Chani and returning allies draw him into a struggle over power, loyalty and the future of his family.",
+      "source": "https://www.pathe.ch/en/films/dune-part-three-40054",
+      "storySource": "https://www.dunemovie.com/",
+      "posterUrl": "/resources/images/releases/dune-part-three.jpg"
+    },
+    {
+      "region": "CH Romande",
+      "checkedOn": "2026-12-12",
+      "title": "Avengers: Doomsday",
+      "releaseDate": "2026-12-16",
+      "duration": 150,
+      "director": "Anthony Russo & Joe Russo",
+      "cast": [
+        "Robert Downey Jr.",
+        "Chris Hemsworth",
+        "Pedro Pascal",
+        "Vanessa Kirby",
+        "Anthony Mackie"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Science Fiction"
+      ],
+      "keywords": [
+        "marvel",
+        "avengers",
+        "superhero",
+        "doctor doom"
+      ],
+      "synopsis": "Heroes from three universes come together as their worlds collide, confronting a threat that puts their very existence at risk.",
+      "source": "https://www.pathe.ch/en/films/avengers-doomsday-42287",
+      "storySource": "https://movies.disney.com/avengers-doomsday",
+      "posterUrl": "/resources/images/releases/avengers-doomsday.jpg"
+    },
+    {
+      "region": "CH Romande",
+      "checkedOn": "2026-12-12",
+      "title": "Shrek 5",
+      "releaseDate": "2027-06-30",
+      "duration": 0,
+      "director": "Conrad Vernon & Walt Dohrn",
+      "cast": [
+        "Mike Myers",
+        "Eddie Murphy",
+        "Cameron Diaz",
+        "Zendaya",
+        "Skyler Gisondo",
+        "Marcello Hernandez"
+      ],
+      "genres": [
+        "Animation",
+        "Family",
+        "Comedy"
+      ],
+      "keywords": [
+        "shrek",
+        "donkey",
+        "fiona",
+        "fairy tale"
+      ],
+      "synopsis": "Shrek, Fiona and Donkey return, with Zendaya joining the voice cast as their daughter Felicia. Further plot details have not yet been announced in the official film preview.",
+      "source": "https://fr.universalpictures.ch/release",
+      "storySource": "https://www.youtube.com/watch?v=9pyoJx9CvaE"
+    },
+    {
+      "region": "CH Romande",
+      "checkedOn": "2026-12-12",
+      "title": "Clayface",
+      "releaseDate": "2026-10-21",
+      "duration": 109,
+      "director": "James Watkins",
+      "cast": [
+        "Tom Rhys Harries",
+        "Naomi Ackie",
+        "David Dencik",
+        "Max Minghella",
+        "Eddie Marsan"
+      ],
+      "genres": [
+        "Horror",
+        "Thriller"
+      ],
+      "keywords": [
+        "clayface",
+        "dc",
+        "gotham",
+        "body horror"
+      ],
+      "synopsis": "A disfigured actor turns to an experimental treatment to restore his appearance. The transformation comes at a terrible cost, pulling him into a violent search for revenge.",
+      "source": "https://www.pathe.ch/en/films/clayface-40536",
+      "storySource": "https://www.dc.com/movies/clayface-2026",
+      "posterUrl": "/resources/images/releases/clayface.jpg"
+    }
+  ]
+}

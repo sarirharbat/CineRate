@@ -1,0 +1,50 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                template="templates/UserTemplate.xhtml">
+    <ui:define name="title">Coming Soon | CineRate</ui:define>
+    <ui:define name="section-title">Coming Soon</ui:define>
+    <ui:define name="section-content">
+        <h:outputStylesheet name="css/catalogue.css"/>
+        <div class="cr cr-coming-soon">
+            <header class="cr-head cr-release-head">
+                <p class="cr-eyebrow">Your next cinema night</p>
+                <h1 class="cr-title">Worth the wait.</h1>
+                <p class="cr-sub">A selection of upcoming releases in Swiss Romande.
+                    Discover the story, save your favourites, then review them after release.</p>
+                <span class="cr-release-pill">Save now. Rate after the credits.</span>
+            </header>
+            <h:panelGroup layout="block" styleClass="cr-empty" rendered="#{not comingSoonBean.loaded}">
+                <h2>Release picks could not be loaded</h2>
+                <p>Please refresh in a moment.</p>
+            </h:panelGroup>
+            <h:panelGroup layout="block" styleClass="cr-empty"
+                          rendered="#{comingSoonBean.loaded and empty comingSoonBean.movies}">
+                <h2>No upcoming picks right now</h2>
+                <h:link outcome="Catalogue" value="Explore released movies"/>
+            </h:panelGroup>
+            <div class="cr-release-grid">
+                <ui:repeat value="#{comingSoonBean.movies}" var="movie">
+                    <article class="cr-release-card">
+                        <ui:include src="/WEB-INF/includes/MovieCard.xhtml"/>
+                        <div class="cr-release-copy">
+                            <p class="cr-release-countdown">#{movieDisplay.releaseCountdown(movie)}</p>
+                            <p class="cr-release-synopsis">#{movie.synopsis}</p>
+                            <h:link outcome="MovieDetail" value="Explore film &#8594;" styleClass="cr-release-link">
+                                <f:param name="id" value="#{movie.UUID}"/>
+                            </h:link>
+                            <h:panelGroup layout="block" styleClass="cr-data-note"
+                                          rendered="#{not empty movie.releaseSource}">
+                                <h:outputLink value="#{movie.releaseSource}" target="_blank" rel="noopener noreferrer">Release source</h:outputLink>
+                                &#183; Checked #{movieDisplay.releaseCheckedOn(movie)}
+                            </h:panelGroup>
+                        </div>
+                    </article>
+                </ui:repeat>
+            </div>
+            <p class="cr-data-note">Selected releases, not a complete cinema schedule.
+                Dates are for Swiss Romande and may change. Posters belong to their respective studios.</p>
+        </div>
+    </ui:define>
+</ui:composition>

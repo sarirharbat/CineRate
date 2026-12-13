@@ -179,6 +179,7 @@ public class Review {
         if (isPosted()) {
             throw new IllegalStateException("Review has already been posted");
         }
+        movie.requireReleased();
         checkContent(rating, comment);
         if (user.hasReviewed(movie.getUUID()) || movie.hasReviewFrom(user.getUUID())) {
             throw new IllegalStateException(user.getUsername() + " has already reviewed " + movie.getTitle());
@@ -193,6 +194,7 @@ public class Review {
 
     public void edit(User user, Movie movie, Rating newRating, String newComment) {
         checkAuthorAndMovie(user, movie);
+        movie.requireReleased();
         checkContent(newRating, newComment);
         Review stored = movie.getReview(userID);
         movie.unrate(stored.rating.getValue());

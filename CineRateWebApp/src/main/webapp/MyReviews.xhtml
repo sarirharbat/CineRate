@@ -11,7 +11,7 @@
     <ui:define name="section-content">
         <h:outputStylesheet name="css/catalogue.css"/>
 
-        <div class="cr">
+        <div class="cr cr-reviews">
             <header class="cr-head">
                 <h1 class="cr-title">My Reviews</h1>
                 <p class="cr-sub">
@@ -34,28 +34,70 @@
                             styleClass="cr-chip"/>
                 </h:panelGroup>
 
-                <p:dataTable value="#{reviewBean.reviews}" var="review" rendered="#{not empty reviewBean.reviews}">
-                    <p:column headerText="Movie">
+                <h:panelGroup layout="block" styleClass="cr-review-filters"
+                              rendered="#{not empty reviewBean.reviews}">
+                    <div>
+                        <p:outputLabel for="reviewSearch" value="Search my reviews"/>
+                        <p:inputText id="reviewSearch" value="#{reviewBean.reviewSearch}"
+                                     placeholder="Movie title or comment...">
+                            <p:ajax event="keyup" delay="300" listener="#{reviewBean.resetPage}" process="@this" update="reviewsResults"/>
+                        </p:inputText>
+                    </div>
+                    <div>
+                        <p:outputLabel for="minimumRating" value="Minimum rating"/>
+                        <h:selectOneMenu id="minimumRating" value="#{reviewBean.minimumRating}">
+                            <f:selectItem itemValue="0" itemLabel="All ratings"/>
+                            <f:selectItems value="#{reviewBean.ratingOptions}" var="score"
+                                           itemValue="#{score}" itemLabel="#{score}/10 and above"/>
+                            <p:ajax listener="#{reviewBean.resetPage}" process="@this" update="reviewsResults"/>
+                        </h:selectOneMenu>
+                    </div>
+                    <p:commandButton value="Clear filters" action="#{reviewBean.clearFilters}" actionListener="#{reviewBean.resetPage}"
+                                     process="@this" update="@form" styleClass="cr-btn cr-btn-ghost"/>
+                </h:panelGroup>
+
+                <h:panelGroup id="reviewsResults" layout="block" aria-live="polite">
+                <h:panelGroup layout="block" styleClass="cr-results-count"
+                              rendered="#{not empty reviewBean.reviews}">
+                    #{reviewBean.filteredReviews.size()} of #{reviewBean.reviews.size()} reviews
+                </h:panelGroup>
+                <p:dataTable id="reviewsTable" value="#{reviewBean.filteredReviews}" var="review"
+                             paginator="true" rows="10" rowsPerPageTemplate="10,20,50"
+                             first="#{reviewBean.first}" paginatorAlwaysVisible="false"
+                             paginatorPosition="bottom" emptyMessage="No reviews match your filters."
+                             rowKey="#{review.UUID}"
+                             styleClass="cr-reviews-table" reflow="true"
+                             rendered="#{not empty reviewBean.reviews}">
+                    <p:column headerText="Movie" styleClass="cr-review-movie">
                         <h:link outcome="MovieDetail" value="#{review.movieTitle}">
                             <f:param name="id" value="#{review.movieID}"/>
                         </h:link>
                     </p:column>
-                    <p:column headerText="Rating">
-                        <p:rating value="#{review.rating}" stars="10" readonly="true" cancel="false"/>
+                    <p:column headerText="Rating" styleClass="cr-review-rating">
+                        <div class="cr-rating-cell" aria-label="#{review.rating} out of 10">
+                            <span class="cr-rating-number">#{review.rating}<small>/10</small></span>
+                            <p:rating value="#{review.rating}" stars="10" readonly="true" cancel="false"/>
+                        </div>
                     </p:column>
-                    <p:column headerText="Comment">
+                    <p:column headerText="Comment" styleClass="cr-review-comment">
                         <h:outputText value="#{review.comment}"/>
                     </p:column>
-                    <p:column headerText="Date">
+                    <p:column headerText="Date" styleClass="cr-review-date">
                         <h:outputText value="#{movieDisplay.date(review.date)}"/>
                     </p:column>
-                    <p:column headerText="Actions">
-                        <h:link outcome="MovieDetail" value="Edit" styleClass="cr-chip">
-                            <f:param name="id" value="#{review.movieID}"/>
-                        </h:link>
-                        <p:commandButton value="Delete" action="#{reviewBean.deleteReview(review)}" ajax="false"/>
+                    <p:column headerText="Actions" styleClass="cr-review-actions">
+                        <div class="cr-review-buttons">
+                            <h:link outcome="MovieDetail" value="Edit" styleClass="cr-chip">
+                                <f:param name="id" value="#{review.movieID}"/>
+                            </h:link>
+                            <p:commandButton value="Delete" action="#{reviewBean.deleteReview(review)}"
+                                             styleClass="cr-review-delete" ajax="false"
+                                             onclick="if (!confirm('Delete this review?')) { return false; }"/>
+                        </div>
                     </p:column>
-                </p:dataTable>            </h:form>
+                </p:dataTable>
+                </h:panelGroup>
+            </h:form>
 
             <h:panelGroup layout="block"
                           rendered="#{not reviewBean.loggedIn}">

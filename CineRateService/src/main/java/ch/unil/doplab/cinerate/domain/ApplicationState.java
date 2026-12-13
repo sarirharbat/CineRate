@@ -261,7 +261,7 @@ public class ApplicationState {
 
     @Transactional
     public void markAsWatched(UUID userId, UUID movieId) {
-        requireMovie(movieId);
+        requireMovie(movieId).requireReleased();
         var user = requireUser(userId);
         if (user.hasWatched(movieId)) {
             return; // déjà dans les films vus

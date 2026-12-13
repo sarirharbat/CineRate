@@ -13,6 +13,8 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Comparator;
+import java.util.Locale;
 
 // Samy Hajhouj
 @Named
@@ -27,6 +29,9 @@ public class ReviewBean implements Serializable {
     private UserBean userBean;
 
     private List<Review> reviews = new ArrayList<>();
+    private String reviewSearch = "";
+    private int minimumRating;
+    private int first;
     private String movieId;
     private Integer rating = 5;
     private String comment = "";
@@ -154,6 +159,39 @@ public class ReviewBean implements Serializable {
 
     public List<Review> getReviews() {
         return reviews;
+    }
+
+    // Filter the current user's already loaded reviews; never fetch other users' reviews.
+    public List<Review> getFilteredReviews() {
+        String query = reviewSearch == null ? "" : reviewSearch.trim().toLowerCase(Locale.ROOT);
+        return reviews.stream()
+                .filter(r -> r.getRating() >= minimumRating)
+                .filter(r -> query.isEmpty()
+                        || contains(r.getMovieTitle(), query) || contains(r.getComment(), query))
+                .sorted(Comparator.comparing(Review::getDate,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+    }
+
+    private static boolean contains(String text, String query) {
+        return text != null && text.toLowerCase(Locale.ROOT).contains(query);
+    }
+
+    public String getReviewSearch() { return reviewSearch; }
+    public void setReviewSearch(String value) { reviewSearch = value; first = 0; }
+    public int getMinimumRating() { return minimumRating; }
+    public void setMinimumRating(int value) { minimumRating = value; first = 0; }
+    public int getFirst() { return first; }
+    public void setFirst(int value) { first = value; }
+    public void clearFilters() { reviewSearch = ""; minimumRating = 0; first = 0; }
+
+    public void resetPage() {
+        first = 0;
+        FacesContext context = FacesContext.getCurrentInstance();
+        if (context != null && context.getViewRoot() != null) {
+            var component = context.getViewRoot().findComponent("myReviewsForm:reviewsTable");
+            if (component instanceof org.primefaces.component.datatable.DataTable table) table.setFirst(0);
+        }
     }
 
     public List<Integer> getRatingOptions() {

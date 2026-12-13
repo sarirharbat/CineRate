@@ -23,6 +23,7 @@ services:
       retries: 30
 
   payara:
+    hostname: cinerate-server
     build: ./docker
     depends_on:
       db:

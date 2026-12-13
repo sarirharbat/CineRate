@@ -1,0 +1,19 @@
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
+    <persistence-unit name="CineRateReleaseTest" transaction-type="RESOURCE_LOCAL">
+        <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+        <class>ch.unil.doplab.cinerate.domain.Movie</class>
+        <class>ch.unil.doplab.cinerate.domain.User</class>
+        <class>ch.unil.doplab.cinerate.domain.Review</class>
+        <class>ch.unil.doplab.cinerate.domain.Actor</class>
+        <class>ch.unil.doplab.cinerate.domain.Director</class>
+        <class>ch.unil.doplab.cinerate.domain.UUIDConverter</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:mem:release_test;MODE=MySQL;DB_CLOSE_DELAY=-1"/>
+            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+            <property name="eclipselink.weaving" value="false"/>
+            <property name="eclipselink.logging.level" value="SEVERE"/>
+        </properties>
+    </persistence-unit>
+</persistence>

@@ -16,7 +16,7 @@ import java.util.Set;
 public class AuthenticationFilter implements Filter {
 
     private static final Set<String> PUBLIC_PAGES = Set.of(
-            "/Home.xhtml", "/Login.xhtml", "/Register.xhtml", "/Catalogue.xhtml", "/MovieDetail.xhtml");
+            "/Home.xhtml", "/Login.xhtml", "/Register.xhtml", "/Catalogue.xhtml", "/MovieDetail.xhtml", "/ComingSoon.xhtml");
 
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {

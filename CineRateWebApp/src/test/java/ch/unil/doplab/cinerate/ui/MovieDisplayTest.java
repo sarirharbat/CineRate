@@ -14,10 +14,10 @@ class MovieDisplayTest {
     private final MovieDisplay display = new MovieDisplay();
 
     @Test
-    void movieWithoutRatingIsShownAsNew() {
+    void movieWithoutRatingIsShownAsUnrated() {
         var movie = new Movie("Inception", 2010);
         assertFalse(display.isRated(movie));
-        assertEquals("New", display.rating(movie));
+        assertEquals("Unrated", display.rating(movie));
         assertEquals("No ratings yet", display.ratingCount(movie));
         assertEquals(0, display.ratingPercent(movie));
     }

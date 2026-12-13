@@ -14,7 +14,15 @@ public class StartupLoader {
     @Inject
     private ApplicationState state;
 
+    @Inject
+    private ReleaseHighlightsImporter releases;
+
+    @Inject
+    private DemoRatingsLoader demoRatings;
+
     public void onStart(@Observes @Initialized(ApplicationScoped.class) Object event) {
         state.populateIfEmpty();
+        releases.synchronize();
+        demoRatings.load();
     }
 }

@@ -6,6 +6,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -38,7 +41,7 @@ public class MovieDisplay {
 
     public String rating(Movie movie) {
         if (!isRated(movie)) {
-            return "New";
+            return "Unrated";
         }
         return String.format(Locale.ENGLISH, "%.1f", movie.getRatingAverage());
     }
@@ -82,6 +85,26 @@ public class MovieDisplay {
 
     public String date(LocalDateTime date) {
         return date == null ? "" : date.format(DATE_FORMAT);
+    }
+
+    public String releaseDate(Movie movie) {
+        return movie.getReleaseDate() == null ? Integer.toString(movie.getReleaseYear())
+                : movie.getReleaseDate().format(DATE_FORMAT);
+    }
+
+    public String releaseCheckedOn(Movie movie) {
+        return movie.getReleaseCheckedOn() == null ? "" : movie.getReleaseCheckedOn().format(DATE_FORMAT);
+    }
+
+    public String releaseCountdown(Movie movie) {
+        return releaseCountdownOn(movie, LocalDate.now(ZoneId.of("Europe/Zurich")));
+    }
+
+    String releaseCountdownOn(Movie movie, LocalDate today) {
+        if (movie.isReleasedOn(today)) return "Released";
+        if (movie.getReleaseDate() == null) return "Date to be confirmed";
+        long days = ChronoUnit.DAYS.between(today, movie.getReleaseDate());
+        return days == 1 ? "Tomorrow" : "In " + days + " days";
     }
 
     public String initials(String name) {

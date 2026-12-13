@@ -123,6 +123,7 @@ public class MovieDetailBean implements Serializable {
 
     // Elias Mounerat : bouton "Mark as watched" (le film va dans la liste "Already watched")
     public void toggleWatched() {
+        if (movie != null && movie.isUpcoming()) return;
         var userId = currentUserId();
         if (movie == null || userId == null) {
             return;
